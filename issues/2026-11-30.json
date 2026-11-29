@@ -1,0 +1,202 @@
+{
+  "date": "2026-11-30",
+  "headline": "The premise is doing all the work",
+  "intro": "Several of today's items are the same shape: a result that is only as strong as a layer underneath it that nobody has checked. A discrete-log theorem resting on an unrefereed construction. A monitor whose measured miss rate is really a measurement of the red team. A spend forecast that assumes cheaper tokens keep buying more budget. The rest of the issue is the practical version of that question — which layer actually sets the number.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "Two results from this weekend that are precise about their own foundations, and widely read as if they were not.",
+      "articles": [
+        {
+          "title": "The discrete-log paper everyone linked rests on an unrefereed construction",
+          "source": "IACR ePrint",
+          "url": "https://eprint.iacr.org/2026/3020",
+          "why": "It was the crypto scare of the weekend; the useful part is knowing exactly which layer of the stack is unchecked.",
+          "body": [
+            "On 27 November the Cryptology ePrint Archive listed 2026/3020 by Shuchang Liu, Bingsheng Zhang and Kui Ren at Zhejiang's State Key Laboratory of Blockchain and Data Security. It gives a deterministic algorithm for discrete logarithms on prime-order elliptic curves over F_p and in F_p star, in worst-case time 2 to the O(b over sqrt(log log b)), where b is the bit length of p. No random bits, no Generalized Riemann Hypothesis, no smoothness heuristic — the three things that usually hold this kind of result up.",
+            "The cost sits in the first line of the abstract. The main theorem assumes the Cauchy-Hermite Boolean tensor contraction construction from OpenAI's October preprint claiming the Exponential Time Hypothesis is false, and that construction is unrefereed. So is this paper. The theorems are Lean-checked at prove2.me, which means the steps are machine-verified relative to an assumption nobody has checked.",
+            "The asymptotic bound also says nothing at 256 bits. A separate analysis of the OpenAI machinery found it only beats brute force past roughly 10 to the 32 inputs, and one commentator's arithmetic put the key-size crossover near 131,000 bits — that figure is unverified and should be treated as a guess. secp256k1 still costs about 2 to the 128 operations. What changed is not the cost of breaking a key. It is that a chain of three unrefereed results now carries a claim about deployed cryptography."
+          ]
+        },
+        {
+          "title": "A monitor's miss rate is mostly a measurement of the red team",
+          "source": "UK AISI / arXiv",
+          "url": "https://arxiv.org/abs/2611.34934",
+          "why": "If you gate agent actions on a monitor or an approval step, its published eval number is not the risk you are exposed to.",
+          "body": [
+            "The UK AI Security Institute's red team took an ex-production OpenAI monitor — GPT-5.4 at high reasoning, prompt supplied by OpenAI — and held everything else fixed: 30 control tasks in an infrastructure-as-code setting, a Qwen 3.8 27B agent doing the attacking. Only the method of generating attacks changed. Miss rate went from 0.5% under a stock attack prompt to 6.4% after two rounds of prompt optimisation, 20.8% after about 22,000 transcripts of reinforcement learning, and 23.0% from an editor model rewriting transcripts a hundred times each.",
+            "Every attack was developed against proxy monitors; GPT-5.4 was held out, so those numbers measure transfer rather than overfitting to the target. An evaluation that ran only the lightest setting of three methods would have reported at most 5.1% and called the monitor robust. The team says their own optimisation failed for weeks before it found three separate ways past it.",
+            "The authors are careful about what this means. Attack transcripts are proxies for behaviour you cannot sample before deployment, and reading a miss rate as a deployment estimate needs an argument that the proxies are informative. They do not claim to have one, and they say so plainly.",
+            "The practical takeaway is uncomfortable but simple: a monitor eval is a function of the red team's budget. If your number came from stock prompts, you have measured the prompt, not the monitor."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Linear attention's training failure explained, a cross-platform agent benchmark, what agent patches actually contain, and agents against expert baselines.",
+      "articles": [
+        {
+          "title": "Why Gated DeltaNet-2 blew up on long context, and the fix that keeps it parallel",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.34051",
+          "why": "Linear attention is where the next round of long-context models is going; the instability is a design flaw, not a bad learning rate.",
+          "body": [
+            "Gated DeltaNet-2 gave linear attention independent per-channel control over erasing and writing, which improved in-context retrieval, and then failed during long-context training. This paper traces the failure to the erase operator. Reading a state and modifying it are different directions through the same matrix, so the erase operator is not normal, and its directional gains compound token after token. The recurrent state grows exponentially even when nothing new is being written.",
+            "The fix is symmetric erasure, which keeps propagation non-expansive, plus decay-regulated residual writing so the flexibility that made GDN-2 attractive survives. They prove an O(sqrt(T)) bound on state growth and keep the chunkwise parallel form, so training throughput holds. On 1.6B models that buys 6.80 points on the average RULER score at 128K in the recurrent setting, and 0.62 points across nine downstream tasks in the hybrid.",
+            "Jianlin Su is on the author list, and Google's MaxText roadmap names GDN and Kimi Delta Attention as the next architectures it wants to support. This is the layer under a lot of what ships next year. If you ever fine-tune a linear-attention checkpoint at long context, the failure you will see is drift and blow-up, and it is not a hyperparameter."
+          ]
+        },
+        {
+          "title": "Computer-use agents beat humans on Linux and lose by 25 points on the phone",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.34232",
+          "why": "The mobile gap is the one every web-first agent product hits, and this is the first benchmark that sizes it.",
+          "body": [
+            "OS-Omni benchmarks computer-using agents across Windows, Ubuntu, macOS, iOS, Android and the web: 48 tasks per platform plus 12 workflows that pair a desktop with an Android phone. Grading is an executable check on final state — the cart has the item, the calendar has the event — rather than on what the screen looked like, so narrating the right actions does not pass.",
+            "The tasks are long. Humans averaged 67.54 interaction steps, against 15 for the older OSWorld reference. The best agent, Claude Opus 5.5, reached 68.5% against a 77.3% human baseline. The average hides the useful part: frontier models already exceed humans on Linux and trail by more than 25 points on iOS and macOS, where nested gestures, system dialogs and app switching live. These are reported numbers from the paper, not independently replicated ones.",
+            "Accepted at NeurIPS 2026, with versioned 300-task waves planned so it does not saturate. The design choice is worth stealing regardless of the leaderboard: log full trajectories, reset environments reproducibly, and score durable state.",
+            "If you have an agent that works on the web and have postponed the mobile port, this is the size of what you are postponing."
+          ]
+        },
+        {
+          "title": "What is actually in an agent's patch, unit by unit",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.34875",
+          "why": "You review agent diffs every day; this says the extra lines are mostly tests, and the dangerous ones are the small behaviour changes.",
+          "body": [
+            "Agent patches are bigger than developers' patches, which everyone reads as over-editing. This study puts a number on it. Delta Residue Attribution replays each trajectory, traces every unit of the final patch back to the step that wrote it, reverts that unit and reruns the tests to see whether it was needed. The corpus is 7,660 resolved GitHub Copilot CLI trajectories from 18 frontier models on SWE-bench Verified and DeepSWE, with developer patches graded by the same method.",
+            "Most of the extra is not code. On SWE-bench Verified, 61% of the added units are tests and 13% documentation; on DeepSWE, 58% is code. Measured on code alone, agents are about as necessary as people — 0.887 against 0.864 — and 11 of 18 models leave less unneeded code than the developers did.",
+            "What remains is the part that matters. About 11% of an agent's code units are unneeded, and 89% of those change behaviour. That is what makes review expensive: not the line count, the silent semantic drift. Debug steps write almost none of it. Pruning automatically using only the tests the agent can see removed most unneeded code (67% recall, 46% precision) and 89% of pruned patches still resolved — but it also ate needed lines. Asking the agent to audit its own diff was more precise and much weaker."
+          ]
+        },
+        {
+          "title": "Agents beat published expert baselines on 86% of a hundred open research problems",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.34646",
+          "why": "The claim is weaker than the headline and more interesting than it: they win by tuning what the field already does, in about two hours.",
+          "body": [
+            "REE is 100 open research problems across five areas and 23 domains, each drawn from active work and reviewed by a domain expert, each handed to an agent as a working starter solution with 12 hours to improve it. Scoring compares the result against an established expert method on a common scale, with hidden test data.",
+            "Claude Opus 5.5 beat the expert solution on 86% of problems and GPT-6.1 Sol on 81%, across all five areas. Both passed the expert baseline within the first two hours on average. The trajectories say how: the best solutions mostly tailor or combine methods already established in the field rather than invent anything.",
+            "That is the honest reading. Beating a published baseline by adapting it is real work and it is not discovery, and the benchmark's own framing is improvement, not novelty. It is also a hundred problems, chosen by humans, scored by one yardstick.",
+            "Still, two hours against a specialist baseline is the number to sit with, because that is the part that changes what a research team is for. Expect the follow-up argument to be about whether tailoring a known method counts as a result."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Four writeups where the win was in the layer nobody profiled first.",
+      "articles": [
+        {
+          "title": "Four minutes to 53 seconds, and the wall was a runner that starts from nothing",
+          "source": "ScreenshotOne",
+          "url": "https://screenshotone.com/blog/improving-dashboard-ci-performance/",
+          "why": "You deploy through Coolify several times a week; the same trailing waste is almost certainly in your pipeline.",
+          "body": [
+            "Dmytro Krasun took a four-minute GitHub Actions pipeline for a Next.js dashboard, pulled it apart second by second, and got it to 53 seconds. At 80 deploys a month that is roughly five hours of waiting removed, and more importantly the size of the batch each deploy carries.",
+            "None of the wins were clever. Two Docker stages became one, deleting a 17-second copy of 1.3 GB of node_modules. A duplicate type check went away along with a Turbopack cache written on a runner that gets thrown away, worth 12 to 17 seconds. The image carried the Prisma client twice, including a macOS query engine a Linux server never loads: 353 MB down to 290 MB, and the push fell from 27 seconds to 4. Kamal 2 replaced fixed waits with kamal-proxy, 19.5 seconds to about 4. A Buildx setup step nobody used cost 9 seconds per run.",
+            "The wall was docker buildx at 133 seconds on a runner with no past, and no Dockerfile change fixes that. He moved the build to a DigitalOcean MicroVM that pauses and resumes with memory intact — a paused MicroVM answered a command in under a second after seven minutes idle — and kept BuildKit's cache in tmpfs.",
+            "The transferable rule: give the cache somewhere to live, and delete the steps that exist for no reason. Slow CI quietly licenses big risky batches."
+          ]
+        },
+        {
+          "title": "Four safe Rust lanes to break a pointer chase, and a gate it refused to relax",
+          "source": "mibz2 / Louis Maddox",
+          "url": "https://lmmx.github.io/mibz2/blog/2026-11-28-four-lanes-forward/",
+          "why": "It is the best-written memory-latency post of the week, and the discipline at the end is the part worth copying.",
+          "body": [
+            "Decoding a bzip2 block ends in a pointer chase. The inverse Burrows-Wheeler table is a single cycle, and the decoder follows it row by row, stalling on every cache miss. mibz2's open-returns kernel had already cut the table to about a tenth of the block's rows, and the chase still dominated.",
+            "The new walk samples sixteen anchors along the cycle to slice it into segments, then walks four of them in lockstep so four independent misses are in flight at once. Each lane writes into its own recycled 32 KiB slab, which keeps four write cursors in registers and lets safe Rust prove the slices never alias. No unsafe code anywhere in the module.",
+            "On 839 MB of Wikidata on a ten-core i9-10900K: 1.353 s to 1.113 s single-worker, 17.2%. At eight workers, 4.55 GB/s real and 4.99 with an ideal scanner, and the bottleneck flips from workers to the serial bitstream scanner. Peak memory rose 6.3 MiB while throughput climbed, because the hot working set is what governs scaling, not the high-water mark.",
+            "Then the good part. It ships behind a flag anyway: ordinary text came in at a 1.017 upper confidence bound against a pre-registered 1.010 gate. Rather than move the gate, it stays opt-in. That is what an honest perf claim looks like."
+          ]
+        },
+        {
+          "title": "Video generation on Trainium3: the accelerator is not where the time goes",
+          "source": "Hugging Face blog",
+          "url": "https://huggingface.blog/blog/video-trainium3/",
+          "why": "Same shape as every inference pipeline you will build: the number you quote depends on which clock you started.",
+          "body": [
+            "Hugging Face ran LTX-2.5 on a trn3.48xlarge and produced a ten-second 2048 by 1024 clip with audio in 22 to 23 seconds after model load, using 32 of the machine's 64 NeuronCores. The timing is the least useful part of the post.",
+            "What they insist on is four clocks: cold start, warm request latency, time on the accelerator, and time everywhere else. A service that keeps models resident optimises for throughput and queueing; a batch job that starts workers per request is dominated by loading and compilation. The same 22-second figure means nothing without saying which regime it came from.",
+            "Then two distinctions that generalise. Tensor parallelism answers whether the model fits; sequence parallelism answers whether this resolution and duration fit and whether one request can use more of the machine. And shape choice is not cosmetic: a resolution that is not a kernel-friendly multiple can silently lose the fast path entirely.",
+            "The failure they call out is the one to look for in your own stack. If every rank independently encodes the same prompt, CPU contention grows with device count and the accelerator waits on work that should have been done once. Low utilisation usually means serial host work, not a slow kernel."
+          ]
+        },
+        {
+          "title": "The cache-aside race that survives every fix except not doing two writes",
+          "source": "Clustron",
+          "url": "https://clustron.io/blog/",
+          "why": "You have Redis or an in-process cache in front of Postgres somewhere; this is the exact interleaving that leaves a stale value there permanently.",
+          "body": [
+            "Put a cache in front of a database and the same fact now lives in two systems with no shared transaction. Every write has to touch both, and there is no atomic step that covers them. Cache-aside looks airtight — read through the cache, update the database, invalidate the copy — and it is correct for one thread doing one thing at a time.",
+            "The race is narrow and permanent. A reader misses, goes to the database, and the writer commits and invalidates between that read and the cache fill. The reader then writes a value that was already stale into the cache, where it stays until something else invalidates it. No ordering of those two messages fixes it, because the invalidation and the fill are not in the same stream.",
+            "The fixes in ascending order of honesty: invalidate rather than update, so a lost entry costs a read instead of serving a wrong value; carry a version and drop a fill that is older than the current version; and stop doing two writes at all, which is the only answer that removes the window rather than narrowing it.",
+            "The version-number trick is worth internalising even if you keep cache-aside, because it turns an invisible correctness bug into a cheap comparison."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "The bill arrived, and it did not grow the way the model said it would.",
+      "articles": [
+        {
+          "title": "Elasticity went from 5.5 to 1.2: cheaper tokens stopped buying more budget",
+          "source": "OpenRouter",
+          "url": "https://openrouter.ai/blog/insights/is-jevons-paradox-holding/",
+          "why": "If you ever price a product per token, this is the chart that says your revenue per task falls with the price.",
+          "body": [
+            "OpenRouter published the numbers behind the Jevons-paradox story and they bend the other way. From the week of 5 January to the week of 16 November, paid token volume rose 44 times, spending rose 7.6 times, and the average price per token fell 83%.",
+            "Elasticity — the percent more tokens bought per percent cheaper — was 5.4 in Q1 and 5.5 in Q2, the regime where cheaper inference creates net-new spend. It fell to 1.6 in Q3 and sits at 1.2 for Q4 through mid-November. At 1, spend is flat: buyers bank the savings as more tokens rather than a bigger invoice. Since July, tokens have grown about 39% a month while spend growth stopped keeping pace, and spend has barely moved since early October.",
+            "Two caveats to keep attached. It is paid OpenRouter traffic only — no free models, no bring-your-own-key, no subscriptions, no direct provider spend. And elasticity hit about 1 in December 2024 and November 2025 and recovered both times with the next model launch, so this may be a trough between waves.",
+            "Worth noting who is holding back: OpenRouter says enterprises look more cost-conscious than AI-native startups, keeping price cuts as savings. Those are the customers with budgets, not the ones with enthusiasm."
+          ]
+        },
+        {
+          "title": "The AI line item that grows is review, and almost nobody budgets for it",
+          "source": "CloudBees",
+          "url": "https://www.globenewswire.com/news-release/2026/11/24/3409184/0/en/ai-coding-tools-speed-up-development-but-fail-to-cut-costs-it-leaders-say.html",
+          "why": "You are on both sides of this at work and in your own projects; the omission it documents is the same one the CI post above fixes.",
+          "body": [
+            "CloudBees surveyed 450 IT and software-delivery leaders in the UK, France and Germany. 71% say AI has made development faster. 34% say every hour saved writing code costs at least an hour to review, test or fix. More respondents say AI increased the amount of poor-quality code their teams produce (46%) than say it reduced it (32%).",
+            "The budgeting is where it gets specific. 83% of organisations account for licences when costing AI-assisted delivery and 52% for cloud, against 38% for developer review time and 31% for remediation. 51% budget nothing for downstream failures — failed builds, production incidents, rollbacks. Asked which costs they omit from ROI, they name code review first (49%) and code correction second (43%).",
+            "69% expect their board to require proof of AI return by the end of 2027, and 43% are confident they could produce it within a month.",
+            "This is a vendor survey and it measures perception, not cost. But it lines up with the CI writeup above from a different direction: the work moved downstream into review and pipeline, and the line item that grew is the one missing from the spreadsheet."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Two things from the weekend that are about infrastructure and evidence rather than models.",
+      "articles": [
+        {
+          "title": "A 30 GW data-centre queue is why Indonesia wants a national siting rule",
+          "source": "CNBC Indonesia",
+          "url": "https://www.cnbcindonesia.com/tech/20261127194131-37-789214/komdigi-buka-peluang-bikin-regulasi-data-center-ini-bocorannya",
+          "why": "Hosting decisions in Indonesia are shifting from land and permits to grid allocation, and that price reaches your projects.",
+          "body": [
+            "The communications ministry is signalling a national data-centre rule. Menkomdigi Meutya Hafid said on 27 November that current regulation is sectoral rather than comprehensive, that siting has been decided region by region, and that it should follow national compute need and energy availability instead.",
+            "The number that explains the urgency came from PLN a few days earlier: a queue of 30 GW — 30,000 MW — of data-centre power requests, with the utility putting this year's electricity subsidy to data-centre projects at up to Rp 8 trillion. Deputy minister Nezar Patria has been pairing expansion with grid reinforcement, renewables, cooling, water and e-waste.",
+            "A queue is requests, not approved load, and nothing here is a signed rule. But it reframes the local hosting question. The binding constraint on Indonesian AI infrastructure is turning into interconnect and power allocation rather than GPUs, and that is a planning process a small operator cannot join.",
+            "If you host anything in Indonesia, the thing to watch is whether siting moves to national allocation. Latency and rack price for everyone downstream follow from that one decision."
+          ]
+        },
+        {
+          "title": "How a company answers a maths rumour: Coinbase on the factoring scare",
+          "source": "Coinbase",
+          "url": "https://www.coinbase.com/blog/ai-and-cryptography-what-we-know-and-how-we-protect-client-assets",
+          "why": "A short, unusually disciplined example of separating a claim from a deployed system from a migration you do not control.",
+          "body": [
+            "Coinbase published a short statement on 28 November addressing a week of rumours that AI labs had found a polynomial-time factoring algorithm. Its position: no AI breakthrough currently poses an immediate practical threat to the cryptography its custody systems rely on, public clarifications have not confirmed such a result, and nobody has publicly demonstrated a practical break of any major blockchain's signature scheme.",
+            "It concedes one real thing. Researchers using AI recently published a mild improvement to factoring, which affects RSA — and blockchains do not use RSA for signatures. It also names the asymmetry that matters for planning: Coinbase can upgrade its own systems on its own schedule, but each network decides which signatures it accepts, and changing that requires agreement across the network.",
+            "Read it as a template rather than a rebuttal. Separate the mathematical claim, the deployed system, and the migration path, because the third one is not yours to schedule alone. Where an address format lets you keep public keys out of view, that reduces exposure, but it is not a substitute for upgrading signatures.",
+            "It pairs with the ePrint at the top of this issue: same rumour, opposite ends of the evidence chain."
+          ]
+        }
+      ]
+    }
+  ]
+}

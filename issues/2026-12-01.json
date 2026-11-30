@@ -1,0 +1,205 @@
+{
+  "date": "2026-12-01",
+  "headline": "The output got cheap. The yes did not.",
+  "intro": "Today's batch keeps landing on the same seam: producing the artifact is now the fast part, and deciding it is correct is the slow one. A firmware bug that survived eighteen years of audits, a Postgres command that is safe for writers but not for snapshots, and a Harvard dataset showing code volume up while shipped output barely moves.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "Two things that change what you can assume about the ground under your stack.",
+      "articles": [
+        {
+          "title": "An 18-year-old pre-boot RCE, found by a model nobody aimed",
+          "source": "Anthropic",
+          "url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+          "why": "Every PXE-booting machine you rent or rack runs this firmware, and the fix is months away.",
+          "body": [
+            "CVE-2026-97631 is a remote code execution flaw in the TianoCore EDK II network-boot driver, the code most servers run before the operating system loads and before Secure Boot can refuse anything. TianoCore scores it 9.5 under CVSS 4.0. The vulnerable line dates to April 2008 and shipped in every EDK II release until a patch merged on 15 October.",
+            "The mechanism is almost embarrassingly ordinary. The spec requires the PXE driver to copy incoming ICMP errors into a fixed 504-byte field, fragment by fragment. The copy loop has two errors: once the running total passes 504 it copies the whole overage instead of the bytes that still fit, and after each fragment it advances the destination pointer by the running total rather than by what it just copied. Either bug alone writes past the field. An unauthenticated attacker on the same segment, or anywhere ICMP can reach during a provisioning boot, gets pre-OS execution.",
+            "What matters is the shape of the discovery and of the fix. NetworkPkg has had no designated owner since mid-2023, and TianoCore flagged it as its highest-priority unmaintained package in February. Fuzzers and rule-based scanners must be told what a flaw looks like; this model questioned the else branch of the copy loop instead. A Google team found the same defect independently at roughly the same time, so the tooling is no longer rare.",
+            "Discovery takes hours. Delivery still takes months, because reference code passes through silicon vendors, independent BIOS vendors and then one image per board model, and the patch is public. Turn off network boot where you do not need it, and keep provisioning networks off anything routable."
+          ]
+        },
+        {
+          "title": "Nvidia halted server shipments to Indonesia, Malaysia, Singapore and Thailand",
+          "source": "Tempo (citing Financial Times)",
+          "url": "https://en.tempo.co/read/2124484/nvidia-halts-server-shipments-to-indonesia-3-other-southeast-asian-countries",
+          "why": "Any Indonesian AI capacity plan priced on open GPU supply just became a licensing question.",
+          "body": [
+            "The Financial Times reported on 26 November, citing three people familiar with the matter, that Nvidia told partners including Dell and Supermicro to stop shipping servers with its chips to Malaysia, Singapore, Thailand and Indonesia. Reuters could not independently verify it and none of the three companies commented, so treat it as reported rather than confirmed.",
+            "The trigger is the Commerce Department rule effective 19 November, which requires licences for advanced chips to those four countries plus Brazil, and requires data centres anywhere to hold a US licence before renting large volumes of advanced compute to companies headquartered in China, Macau or arms-embargoed states. Cloud providers get 90 days to prove their end users are clean, with what one executive called no guidance on how to apply while the clock runs.",
+            "The knock-on is already financial. Banks suspended roughly USD 500 million in credit for Aolani, a Singapore provider that planned to lease capacity to ByteDance. Indonesia and Malaysia both built data-centre pipelines on the assumption that Chinese-adjacent demand would keep filling them. That assumption is now a paperwork risk with a deadline.",
+            "For a working developer the effect is indirect and slow: domestic inference capacity gets scarcer and pricier, and sovereign-AI pitches get easier to sell. If you are weighing where to run a model in 2027, do not assume GPU-hour prices in Jakarta fall the way they did in Virginia."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Three results about what agents actually learn, remember, and forget.",
+      "articles": [
+        {
+          "title": "A 748M embedder that reads page images, and quietly prefers the English copy",
+          "source": "IBM Granite / Hugging Face",
+          "url": "https://huggingface.co/blog/ibm-granite/granite-embedding-748m-vision-r2",
+          "why": "It deletes your OCR-and-chunk pipeline, and one of its biases will hit Indonesian documents directly.",
+          "body": [
+            "Granite Embedding Vision R2 retrieves pages straight from their pixels, with no OCR, layout analysis or chunking. One forward pass over a SigLIP2 NaFlex vision tower yields two things: a 768-dimensional vector per page for cheap approximate search, and about 600 small 128-dimensional vectors for MaxSim late interaction. You can use either, or shortlist with the first and rerank with the second.",
+            "The numbers are decent rather than dominant. It averages 0.721 nDCG across eight visual retrieval benchmarks and encodes 35.3 pages per second on one H200, roughly eight hours per million pages before PDF rendering. It keeps 94 percent of a 4B teacher's quality at a fifth of the parameters. Index size is the real engineering story: 147 KiB per page unpooled, or 31 GiB per million pages when pooled to 128 vectors, at a cost of 1.2 percent of quality.",
+            "The caveat is the interesting part. When a document exists in several languages, the model finds the right page but not reliably the right language's version. Latin-script pages usually lose to the English rendering, and for Indic languages the query returns the native page first in under 10 percent of cases. Indonesian is Latin script, so a Bahasa query over a bilingual corpus will keep handing you the English PDF. Filter by page language and the native version ranks first 97 percent of the time.",
+            "Apache 2.0, and worth a weekend on your own scans before you decide you need a bigger pipeline."
+          ]
+        },
+        {
+          "title": "Naming a failure in an agent's memory does not repair it",
+          "source": "arXiv (WSDM '27)",
+          "url": "https://arxiv.org/abs/2611.35455",
+          "why": "If you keep a lessons file for your agent, this says most of it is decoration.",
+          "body": [
+            "Test-time learning lets a frozen agent improve after deployment by writing its own experience into context as natural-language lessons. Accuracy rises, so people assume the lessons caused it. This paper studies the process instead: every incorrect trajectory from three frozen backbones gets a primary failure family, and the lessons two representative methods actually learn get classified against the same families.",
+            "The result is a coverage-outcome mismatch. Failures cluster, but clusters differ by model. General-purpose TTL raises accuracy without reliably repairing the dominant family, even when the lessons already name it. Writing down what went wrong and changing the action that produces it are different problems.",
+            "Their fix, FINDER, organizes experience by the search workflow stages, diagnoses where a failed rollout diverges from a successful one, and grounds the corrective lesson in that contrast plus retriever feedback. Across four frozen backbones it adds 3.7 to 19.2 judged accuracy points; on Qwen3.6-35B it goes from 26.4 to 45.6 percent. The same diagnostic also shifted the baselines, and some of them got worse on smaller models.",
+            "A lesson earns its place only if it names the divergence point, not the symptom. Experience that helps one model can hurt another, so an agent's memory does not port across backbones."
+          ]
+        },
+        {
+          "title": "Give the agent a state, not a transcript",
+          "source": "arXiv (UMass Amherst / Adobe Research)",
+          "url": "https://arxiv.org/abs/2611.31800",
+          "why": "Compaction is a bandage; this is the actual question behind it, with a 71 percent number attached.",
+          "body": [
+            "Most agents treat the full interaction history as their state, because that is sufficient by construction: nothing was thrown away. It is also indiscriminate. As context grows, the model keeps paying to re-read observations whose relevance expired dozens of steps ago.",
+            "This paper asks what information the agent actually needs to carry forward, and defines sufficiency by task performance rather than by matching a reference policy's behaviour. The state abstraction is a deterministic recursive program, found by LLM-guided genetic search. On ALFWorld it cuts mean policy input by up to 71 percent; on ScienceWorld, 57 percent, at nearly the reference agent's success rate.",
+            "The side benefit is the one to care about. Because the result is an inspectable program rather than a prose summary, you can read exactly what is retained, updated and discarded. That is testable in a way a compaction prompt is not.",
+            "If you have been tuning summarization windows, this is the better place to spend the effort: define the state you need, then prove the abstraction preserves behaviour on your own episodes."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Five writeups where the interesting decision was about verification, not implementation.",
+      "articles": [
+        {
+          "title": "Five rewrites in a month, because the test suite predated the project",
+          "source": "AI Engineer (Jarred Sumner, Anthropic)",
+          "url": "https://ai.engineer/talks/TvsF67C2F54-ship-millions-lines-agent-written-code",
+          "why": "The best concrete account anywhere of how to trust millions of lines you did not write.",
+          "body": [
+            "Bun's creator wanted Claude Code to use less memory and start faster. A Rust port was on the table, since the team had just rewritten Bun in Rust. They rejected it for one reason: Bun's tests are TypeScript and ran against both the Zig and Rust builds unchanged, while porting Claude Code would have meant porting its test suite, and a rewritten test suite is no longer an oracle. So they made JavaScript faster instead, with an ahead-of-time compiler merged as a several-million-line PR.",
+            "The compiler was rewritten five times in about a month. The first version reused as much JavaScriptCore as possible and left Claude Code using roughly a gigabyte. A later one added a TypeScript checker into Bun, getting 2x faster startup and 3x less memory, but broke on any property merely named archive. Then came a 140-parallel-agent version, then one that compiled correctly and slowly at about 50 seconds, with the codebase grown to 900,000 lines. The shippable fifth compiles in under 20 seconds.",
+            "Verification is the whole argument. They checked against Bun's tests, WebKit's, test262 and Claude Code's own suite, ran the test runner itself in AOT mode, and used three-way differential testing: same app under JIT, under AOT, and under AOT with types stripped. Agreement is evidence for that program; disagreement gives you a repro. Across Linux suites, 62,858 tests matched the JIT and 11 differed.",
+            "Reported results: about 4x less memory, 2x faster startup, first prompt at 141 ms against 318. One deliberate breaking change bans assigning to Object.prototype, killing a class of prototype-pollution attacks. The transferable rule: pick the project whose correctness you can demonstrate, and distrust any test the agent could have written."
+          ]
+        },
+        {
+          "title": "Postgres 19 has online REPACK, and it is explicitly not MVCC-safe",
+          "source": "Coding Steve (benchmark) / PostgreSQL docs",
+          "url": "https://stevenpg.com/posts/postgres-19-repack-concurrently/",
+          "why": "This replaces pg_repack on your Go services, but one line in the docs can bite a reporting job.",
+          "body": [
+            "PostgreSQL 19 shipped on 19 November with REPACK, one command absorbing VACUUM FULL and CLUSTER and, with CONCURRENTLY, rewriting a table while reads and writes continue. It copies rows under a SHARE UPDATE EXCLUSIVE lock, streams concurrent changes through logical decoding, replays them onto the new copy, then takes ACCESS EXCLUSIVE only for the file swap.",
+            "The benchmark makes it concrete on a 2M-row table with 70 percent dead tuples. All variants reclaim the same space. The difference is the unluckiest writer: about 507 ms under VACUUM FULL, effectively the whole rewrite, against 65 ms under CONCURRENTLY. Throughput still dipped from roughly 13,000 to 10,000 transactions per second during the copy, so it is online rather than free.",
+            "Now the sharp edge, from the reference page: REPACK with CONCURRENTLY is not MVCC-safe. After the repacking transaction commits, the table appears empty to concurrent transactions holding a snapshot taken before the repack started. It also needs a primary key or replica identity index, refuses REPLICA IDENTITY FULL tables, cannot touch partitioned parents, unlogged tables, materialised views or catalogs, and cannot run inside a transaction block. Counting as one long transaction, it also blocks vacuum from cleaning other tables.",
+            "So the rule is narrower than the launch post. Safe for ordinary heap tables with a primary key and short transactions; not safe across a long analytical snapshot or a logical-replication slot. Set lock_timeout and keep it out of your migration pipeline."
+          ]
+        },
+        {
+          "title": "DoorDash cut search cost 98 percent by separating retrieval from reasoning",
+          "source": "DoorDash engineering",
+          "url": "https://careersatdoordash.com/blog/how-doordash-reduced-llm-search-costs-by-98-without-losing-accuracy",
+          "why": "You wire web search into pipelines; this is the seam you are missing.",
+          "body": [
+            "Native search grounding bundles retrieval into the model provider's API, which is fine in a chat window and a liability in a pipeline: you cannot choose a provider, reuse results across agents, or see what a query cost. DoorDash built Decoupled Search Grounding, an MCP-compatible gateway that normalises queries, checks an exact then a semantic cache, routes to a provider with fallback, and returns a common shape of titles, URLs and snippets.",
+            "On 7,988 retail queries with Gemini Flash and Serper it scored 93.90 percent accuracy against 93.40 for native Google grounding, at USD 0.11 per thousand queries instead of 7.90. On a warm cache the hit rate reached 99.4 percent, latency fell from 4,570 to 1,465 ms, and cost rounded to 0.0045. None of that includes model inference.",
+            "Two findings beat the headline. Native search still wins on FreshQA, so the honest design is a routing decision with native as one backend. And search-induced verbosity: asked for only the final answer entity, native grounding produced 245 characters beginning with a hedge about search results; the gateway returned three. If your node parses JSON or matches an enum, that difference is the entire failure mode.",
+            "Raising retrieval depth from two to six results lifted SimpleQA from 78.7 to 84.9, flattening after six. Set the depth deliberately rather than inheriting a default."
+          ]
+        },
+        {
+          "title": "A code generator stopped writing a security check, and every cluster went dark",
+          "source": "dev.to (Pomerium postmortem)",
+          "url": "https://dev.to/kashif_manzer/the-generator-stopped-writing-the-security-check-inside-pomeriums-november-3-outage-2m4n",
+          "why": "If you generate API scaffolding, your tests cannot see the seam this outage lived in.",
+          "body": [
+            "On 3 November an automated dependency update bumped oapi-codegen inside Pomerium. Nothing in the release notes looked dangerous. The generated server code stopped setting security-scope values into the request context by default. Pomerium Zero's middleware read that context to decide whether an endpoint needed cluster credentials: value present, load them; value absent, skip. So it loaded no credentials, the cluster API correctly rejected every request with a 400, and Core treated that bootstrap failure as terminal and exited.",
+            "The timeline is the uncomfortable part. Deploy at 15:20 UTC; first signal around 16:20, and it was a customer report, not an alert; rollback complete by 16:40. Unit tests passed because they bypassed the auth checks involved. Staging never exercised the cluster path. Production alerts did not match the pattern. A designed fallback that keeps using existing configuration when the API is unavailable existed, and HTTP 400 walked past it because the client read that code as fatal.",
+            "The failure was deny rather than grant, so availability rather than breach. Defaulted the other way, the same missing value would have let unauthenticated requests through.",
+            "The fix is the lesson: an explicit list of public endpoints in hand-written code, default-deny, instead of a value a generator may or may not set. Audit yours by asking which security decisions depend on a value nobody in your repo writes."
+          ]
+        },
+        {
+          "title": "Several smaller reviewers beat one stronger reviewer at the same price",
+          "source": "GitHub blog",
+          "url": "https://github.blog/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/",
+          "why": "Review is now a sampling problem, and the maths says buy breadth not depth.",
+          "body": [
+            "GitHub rebuilt Copilot code review's tiers on one observation: at a fixed price, several independent reviewers using complementary models beat a single reviewer on a stronger model. The arithmetic is the argument. If a reviewer has a 60 percent chance of flagging a bug, two independent runs give 84 percent, three give 94 percent, and only one needs to find it.",
+            "Repeated runs of the same model stop paying after the third, because a model's blind spots come from its training, not its sampling temperature. Mixing models helps more. At USD 3 per pull request, pairing GPT-6.1 Sol with Claude Opus 5.5 raised critical bugs caught on ReviewBench from 61.3 to 66.2 percent, better than repeatedly running either alone.",
+            "The unglamorous half is deduplication, because two reviewers report the same finding twice and noise is what kills trust. They use voting, suppressing findings below a vote threshold with cheap one-shot calls, or agentic aggregation, which reconciles findings at higher latency and cost. False positives and false silence are both failures, and only one is visible.",
+            "Cost triples with three reviewers and latency is set by the slowest. Fine for merges, wrong for a pre-commit hook."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "What the numbers say about where the constraint actually moved.",
+      "articles": [
+        {
+          "title": "445 million work events say the bottleneck is the reviewer, not the writer",
+          "source": "Fiona Chen & James Stratton, Harvard (working paper)",
+          "url": "https://fion.ac/jellyfish.pdf",
+          "why": "The strongest causal evidence yet that shipping, not writing, is the binding constraint.",
+          "body": [
+            "Chen and Stratton use a proprietary engineering-analytics dataset covering 445 million work events across GitHub, Jira and Calendar for 720,542 workers at 655 firms, identifying effects from each firm's adoption timing. Two generations separate cleanly. Assistants raise lines of code 30.4 percent, commits 16.8 and pull requests 20.9. Agents add more: 44.0, 36.0 and 35.7 percent.",
+            "Final output does not follow. For assistants the effect on resolved Jira issues is minus 1.5 percent and on epics plus 3.4; for agents, 13.7 and 18.0, with the issue effect only borderline significant. They check the obvious confound, that issues got bigger, and find no change in predicted issue length. A large increase in intermediate code produces a much smaller increase in shipped work.",
+            "Review absorbs the difference. After agent adoption, review submission to merge rises 56.1 percent, split between a 59.9 percent increase in backlog wait and 58.5 percent in active review. The share of changes getting at least one comment rises 13.1 percent, and comments per change rise 38.6 percent. 79.1 percent of firms had adopted AI code review, and humans still write the overwhelming majority of comments. Reviewers also pick code they know, which is why the queue does not clear.",
+            "Their simulation makes the stakes explicit. If review productivity stays fixed, output rises 57.8 percent by 2031 and employment falls 10.3 percent, with output levelling off once the constraint binds. If review keeps pace with coding, output rises 341.4 percent and employment falls 76.2 percent. The constraint is not code. It is the yes, and it is currently keeping the numbers sane."
+          ]
+        },
+        {
+          "title": "Compute has four prices now, and the spread explains the whole argument",
+          "source": "Chainfir Research",
+          "url": "https://www.chainfir.com/assets/reports/compute-price-discovery-neocloud-economics-2026-en.pdf",
+          "why": "If you buy or rent GPU time, you now have a forward curve to watch instead of a rumour.",
+          "body": [
+            "On 9 November NYMEX began listing cash-settled futures on the Silicon Data H100 and B200 rental indices, 730 GPU-hours per contract. Rental compute became a quoted, hedgeable commodity, and 2026 is the first year all four prices for the same asset are observable at once: rental spot, contract price per megawatt per year, all-in capex per megawatt, and the cost of capital to carry it.",
+            "The H100 has done a full round trip. It rented for roughly USD 8.00 per GPU-hour at the 2023 shortage peak, bottomed at 1.70 in October 2025, a 79 percent fall read as proof of fast obsolescence, and stood at 2.99 in early November 2026, up 76 percent from the trough. The narrower reading: stripped of frontier-training status at 1.70, an H100 became the cheapest useful FLOPs available, and inference demand absorbed the fleet. Residual value is set by what the next workload needs, not by what the next chip is called.",
+            "The spread to remember is 2.4x for identical silicon, a hyperscaler reading of 7.14 per GPU-hour against 2.92 on the neo-cloud index, sustained for years. That is not mispricing. It is the price of compliance, integration and a procurement contract, and it is why the neocloud tier exists.",
+            "The build side is tighter than the hype. Capex runs about USD 38 million per megawatt, roughly 60 percent of it accelerators, against maybe 11 million of revenue per megawatt per year. Gross payback is around three and a half years of revenue, not profit, before power, staff and interest."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "One for the device on your desk, one for the country you live in.",
+      "articles": [
+        {
+          "title": "CrossPoint 2.1.0rc gives your X4 Pro antialiasing at draw time",
+          "source": "CrossPoint Reader (GitHub releases)",
+          "url": "https://github.com/crosspoint-reader/crosspoint-reader/releases",
+          "why": "Direct upgrade path for the reader this digest lands on, with one caveat for your own tooling.",
+          "body": [
+            "The 2.1.0 release candidate landed on 25 November and is explicitly a pre-release, so test it rather than adopt it on a working morning. The display work is the reason to look: the X4 Pro and X4 Classic now antialias text the moment a page draws, with no second pass, and images keep full grayscale. Ghosting in light mode drops across panels, and dark mode holds black for fewer frames.",
+            "It also adds the OnePage, a DIY 4-inch reader on an ESP32-C61, plus real font work: shaping for Devanagari, Bengali, Tamil, Telugu, Kannada, Malayalam and Sinhala via Noto, a Japanese font, and a UI font picker. Vocabulary lookups can be saved to /Vocabulary.txt as JSON Lines with the word, definition, timestamp and book position, which is a clean path to flashcards.",
+            "The caveat is aimed at you. The File Transfer web UI's Optimize EPUB option strips embedded fonts, so a book that depends on embedded typography must be uploaded with that off. If your pipeline ever moves from static nginx to CrossPoint's transfer, that flag is a silent typography regression.",
+            "There is also Sync On Sleep, off by default, which pushes your current book when the device sleeps, given a saved network and at least 20 percent battery."
+          ]
+        },
+        {
+          "title": "Grab's Jakarta AI pilots cut intake time and left the decisions with humans",
+          "source": "Tech in Asia",
+          "url": "https://www.techinasia.com/news/grab-taps-five-indonesian-startups-for-ai-pilot-projects",
+          "why": "The local version of the AI-hiring story is triage, not replacement, and that is the sellable wedge.",
+          "body": [
+            "At an event in Jakarta on 24 November, five startups from Grab Indonesia's ninth Velocity cohort presented eight pilots spanning recruitment, credit assessment, logistics, marketing and supply chains: Algobash, Dash, Fineksi, Grivy and Sekilo.",
+            "The gains are all in the intake funnel rather than the decision. Interview time for four-wheel driver applicants fell from 45 minutes to 29. Review time for financing files fell from three to five days to under an hour. Final recruitment and credit decisions stayed with human teams. Grab also noted that Indonesian AI startups take roughly 4 percent of total AI funding across ASEAN-10.",
+            "That ratio is the interesting bit for anyone freelancing here. The money is small and the deployments are shallow, so the viable product is a narrow, auditable step in someone's existing workflow, not a platform. A real constraint also sits outside the model: wider use of AI in hiring or lending has to satisfy the Personal Data Protection law, and the reason decisions stayed human is not only ethics.",
+            "If you pitch local clients, sell the hour saved on intake review. It is measurable, it does not ask them to trust a model with a decision, and it survives a compliance question."
+          ]
+        }
+      ]
+    }
+  ]
+}

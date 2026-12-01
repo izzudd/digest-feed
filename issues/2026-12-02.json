@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-02",
+  "headline": "Finding got cheap. The fixing compounds.",
+  "intro": "Two numbers frame today. The Linux kernel's fix rate for code older than six months roughly tripled this year, and the model of that process says remediation demand lands at two and a half times its historical level if it holds. Meanwhile a company spending $1,300 a day on one model got switched off with no appeal, which is the same story from the other end: capability arrived faster than the machinery around it.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "The two halves of the same shift: more finds, less recourse.",
+      "articles": [
+        {
+          "title": "Since January, old Linux kernel code has been getting fixed three times as fast",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41856",
+          "why": "You read CVEs as a cost of doing business. This is the first measurement of what cheap bug-finding does to that cost.",
+          "body": [
+            "The paper takes the kernel's entire fix history and asks one narrow question: does code that has been sitting for years suddenly start attracting fixes? From 2018 to 2025 the answer was no. The rate at which code of a given age got fixed was nearly flat, fixes were small, and a commit of size s attracted follow-up fixes at roughly s to the power 0.7, accumulating in proportion to the log of elapsed time.",
+            "From about the start of 2026 that flat line bent, for every piece of code more than six months old. Roughly a factor of three in nine months, after correcting for more complete recording. The rise was largest for the oldest code and reached the kernel's most heavily reviewed subsystems, which is the part that matters: if even the scrutinised code starts yielding, the finds are not coming from where humans already look.",
+            "The paper then converts that into load with a branching-process and queueing model. Sustained, the five-year re-fix ratio nearly doubles to about 0.17 and remediation demand sits at 2.5 times historical. It also derives the conditions under which re-fixing becomes self-perpetuating, and notes that demand gets severe well before that point.",
+            "For a small team this flips the usual assumption. The scarce resource is not the finder, it is review capacity and the willingness to say no. If your dependency graph generates three times as many patches, your upgrade cadence has quietly become a security control, and the person who owns it is the person who owns your risk."
+          ]
+        },
+        {
+          "title": "A $1,300-a-day customer got suspended for running its own test suite",
+          "source": "weli.dev",
+          "url": "https://weli.dev/blog/anthropic-suspended-us-in-the-most-critical-time-of-the-year/",
+          "why": "You build on hosted models. The failure mode nobody prices in is not downtime, it is being switched off with no appeal.",
+          "body": [
+            "Konvo AI builds an AI support agent for online stores, and the week after Black Friday is its peak. This week its main Claude model started returning the same line on every request: claude-opus-5-5 is suspended for this organization. No email before, no explanation after.",
+            "A week earlier, its inference provider's trust and safety team had flagged some traffic as inconsistent with Anthropic's usage policy, which in plain words means distillation. What got flagged was the regression suite: a fixed set of scripted support conversations run several times against the current and changed versions, graded by a model. The team replied within hours with the traffic's origin, keys and prompts, and offered an allowlisted key or request metadata. Nobody answered. After a week of silence the model was simply gone.",
+            "This is one side of the story, and Anthropic has not responded publicly. But the mechanism is credible and the stakes are on the invoice: about $1,280 a day, $984 of it on Opus 5.5. Detection at this layer is automated, the appeal path is a human who may not exist, and an eval suite looks exactly like distillation from the outside.",
+            "The transferable part is the architecture. Every call falls back to another model family, so the suspension moved traffic to GPT without paging anyone. If you build on a single provider, remember that your test suite is a load pattern that can get you deleted. Build the second path before the day you need it, and keep it warm rather than documented."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Cheap proofs, open weights, and two assumptions that quietly fail.",
+      "articles": [
+        {
+          "title": "A public service proves Lean theorems for 17 cents on an open-weight model with no fine-tuning",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41292",
+          "why": "This is the shape of a cheap verifiable AI product: a checker in the loop, open weights, and a price that undercuts the field by twenty times.",
+          "body": [
+            "Eureka runs DeepSeek-V4.1-Flash with no task-specific training on research computing at TACC, and completes Lean proofs on demand. It returns one only after an independent checker confirms the user's statement was not altered and the kernel replays the proof. Across eight benchmarks it proves 1,896 of 2,012 entries, 94.2 percent; on PutnamBench, 670 of 672.",
+            "The number that matters is $0.17 per problem, counting failed attempts and priced at off-peak list rates. Other systems reporting that level of coverage sit between $3.52 and $74. The gap is not model quality, it is routing: model generation takes 86 percent of single-agent run time, and cached context accounts for 97 percent of tokens but only 20 percent of cost.",
+            "Two design choices are worth stealing. It does most of its reasoning in the first third of a search and then tests candidate steps in Lean, so it spends tokens planning and wall-clock verifying. And it refutes the cases it cannot prove, one VERINA task and nine verification conditions, instead of looping. That is the behaviour you want in anything that runs unattended.",
+            "The harness and Lean tooling are open source and every recorded run is released. If formal verification had been filed under lab curiosity, it is now a seventeen-cent call that returns a proof object and a replayable log."
+          ]
+        },
+        {
+          "title": "Amazon ships frontier open weights, and its own table shows the size of the gap",
+          "source": "Amazon",
+          "url": "https://www.aboutamazon.com/amazon-ergo",
+          "why": "A hyperscaler releasing weights changes what you can self-host. The same table shows how far open still trails.",
+          "body": [
+            "Ergo is an agentic coding model from Amazon's Frontier Model Research group, released fully open-weight. It ranks first among US open-weight models on all seven coding benchmarks Amazon reports: DeepSWE at 74.2, Terminal-Bench 4.0 at 46.2, FrontierSWE v2 at 31.5.",
+            "Read the same table the other way. On Amazon's held-out FMR-Bench it scores 65.4 against Opus 5.5 at 85.3 and GPT-6 Astra at 80.8, a twenty-point gap. On terminal science work it is further behind still: 21.3 against 67.9 for Astra. Being the best open model is not the same claim as being close.",
+            "The interesting part is who is shipping it. A company that sells inference by the token releasing weights it cannot meter is a bet that the moat is everything around the model. For you it means a credible self-hostable coding model from a vendor with a support contract, which is the first time that sentence has been true.",
+            "Treat the numbers as vendor-run until someone reproduces them. Treat the licence as the news."
+          ]
+        },
+        {
+          "title": "The probability your model returns is well-formed and can still lose to a base rate",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.40528",
+          "why": "If you threshold model probabilities anywhere, your calibration is probably local to the task you measured it on.",
+          "body": [
+            "Typed decision APIs let a program ask a model a yes or no question, or a multiple choice one, and get a probability per answer that developers threshold. The paper tests the three assumptions behind that: that acting on the probability beats ignoring the input and using the base rate, that the better question type stays better on a new task or model version, and that a check on known-answer questions transfers to your own task.",
+            "All three fail somewhere, across 13 released systems. On synthetic tasks where the true probability is known, three systems, one of them a hosted service, produce decisions wrong more often than the base rate. For some systems the more accurate question type flips between tasks. For one hosted service it reverses between runs under the same model name.",
+            "The nastiest detail is that per-option answers summing far from one must be inaccurate, but choosing between formats by that sum does not measurably beat always using yes or no. And a repair that rebuilds the choice from the booleans helps on synthetic bags of tokens and makes some systems worse on human judgments.",
+            "Every returned probability is well-formed, so none of this shows in a single response. It shows up later as a decision you cannot explain. Measure the question type on your own task, and measure it again when the model version changes. Cheap version pinning is a correctness feature, not housekeeping."
+          ]
+        },
+        {
+          "title": "Three quarters of the MCP registry still cannot answer a stateless request",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41880",
+          "why": "You wire MCP servers into your agent stack. This says which protocol era the registry is actually in.",
+          "body": [
+            "The July 2026 revision removed the initialization handshake, making remote MCP servers stateless. The paper probes a fixed random panel of 1,000 Official MCP Registry entries twice, a month apart, with one modern discovery request and one legacy initialize, without credentials or tool calls.",
+            "Among endpoints that revealed their era, the legacy-only share was 0.797 in October and 0.729 in November. Roughly three quarters still behave like the old protocol four months after the change. A second study probing the same registry weeks earlier found the same dominance, which makes it a property of the ecosystem rather than of one panel.",
+            "Transitions are real but lumpy. Of 422 legacy-only endpoints in October, 27 moved by November, and 16 of those sit under a single domain, meaning one operator upgrading a fleet rather than a wave. Seventeen began by returning HTTP 401 to modern discovery, so what looked like incompatibility was authentication.",
+            "Practical read: keep legacy initialization fallback in your client, and do not read a 401 as broken. It may mean the server is modern and wants credentials before it will say so. A registry listing is not a compatibility signal, and your integration test is the only thing that is."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Tools that got faster, and the five-minute line that costs money.",
+      "articles": [
+        {
+          "title": "ty hits 1.0 as OpenAI's default type checker, with a 24x median speedup",
+          "source": "Astral",
+          "url": "https://astral.sh/blog/ty-1.0",
+          "why": "You write Python for ML and scripts. A checker that finishes inside editor latency changes whether you run one at all.",
+          "body": [
+            "Astral's ty is now 1.0, and per the post it is the default and most widely deployed type checker at OpenAI across millions of lines of Python. The internal migration produced a median 24x speedup and a 73 percent reduction in peak memory.",
+            "The benchmarks back the claim: fastest of four checkers on 16 of 18 ecosystem projects, 1.46x faster than Pyrefly by geometric mean, and fastest language server on 14 of 17, with post-edit diagnostics 7.73x faster than Pyrefly. The architecture is built around incrementality, which is why the editor number collapses rather than the batch number.",
+            "Correctness moved too. On the Python typing conformance suite it now records 14 false positives and 13 false negatives, down from 224 and 405 at beta. Mypy reports 190 and 109. Adoption is at 11.6 percent of the 25,000 most-downloaded PyPI repositories that use any checker, and 22.6 percent among repositories created in the last year.",
+            "The strategic note is that they are not selling a faster mypy. The set-theoretic gradual typing foundation is there to support type-aware linting, dead-code elimination and dependency analysis later. That is the same bet that made uv and ruff stick, and it installs with one command."
+          ]
+        },
+        {
+          "title": "The five-minute cache cliff costs more than closing your laptop overnight",
+          "source": "Requesty",
+          "url": "https://www.requesty.ai/blog/claude-5-minute-prompt-cache",
+          "why": "You pay for agent tokens. The pause you take to read a diff is a budget line you have never seen.",
+          "body": [
+            "Requesty measured 30 days of coding-agent traffic across Claude Code, OpenCode, Codex, Pi and Kilo. 23.1 percent of the total Claude bill went to rebuilding prompt caches that had expired while the developer was away. On GPT models in the same tools and window, the figure was 9.3 percent.",
+            "The cause is the default TTL. Both labs charge the same multipliers, 1.25x to write and 0.05x to read, but Claude's default is five minutes and GPT-6.1 Sol's is thirty. On breaks under half an hour, Claude loses 15.2 percent of the bill and GPT loses 0.8. One eight-minute pause on a 210,000-token Opus 5.5 session turns a four-cent cache read into a $1.05 cache write.",
+            "The counterintuitive part is that five-to-ten minute breaks cost more than overnight ones: 77 percent miss rate and 8 percent of the bill, against 87 percent and 0.9 percent for a day away. Short pauses are both the common case and the expensive one, and they happen at the same rate on both model families, so this is pricing rather than developer behaviour.",
+            "Two fixes come out of the data. The one-hour option only helps if you set it from the first request, because switching mid-conversation re-wrote the whole prompt at the higher price in their tests. And a keep-alive ping at zero max tokens every 4.5 minutes cut one replay's bill by 8 to 9 percent."
+          ]
+        },
+        {
+          "title": "Version-bound edit contracts committed zero faults; a git merge committed 123",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.40161",
+          "why": "Agent edits to files you also edit are a merge problem you are currently losing silently.",
+          "body": [
+            "RevGuard treats an agent's write as a transaction. Instructions are compiled into an immutable contract bound to a specific version, and only the exact previewed state is committed. If the artifact changed between the read and the commit, the contract no longer applies and the write fails closed.",
+            "Across 144 episodes on licensed, compilable LaTeX repositories, every episode terminated and no injected fault was committed. In a 900-cell cross-model stress test, contract protocols committed zero faults while unmanaged patching baselines committed over a hundred each, and safe whole-file replacement succeeded in under five percent of tasks.",
+            "The comparison worth respecting is the git baseline: three-way merging produced 176 clean merges out of 180 episodes and committed 123 controlled faults. A clean merge is not a correct merge. Textual non-conflict says nothing about whether both intents survived, and git will happily tell you it worked.",
+            "The authors are honest about limits. Verification improved normalized authorization in 7 of 48 paired contracts without establishing a task-utility gain, and this is localised LaTeX editing, not semantic correctness. Still, the core rule generalises: bind the write to the version you read, and refuse on mismatch. Most agent tools do not have that twenty-line check."
+          ]
+        },
+        {
+          "title": "atproto gets private data, and 1,300 PDS hosts enabled it in a day",
+          "source": "AT Protocol",
+          "url": "https://atproto.com/blog/the-spaces-public-beta-is-now-live",
+          "why": "You build on open protocols. This is the primitive that kept atproto from being only about public posts.",
+          "body": [
+            "Spaces is atproto's biggest expansion since inception. A space is a miniature atproto network with a boundary that defines who has access: data still lives in each user's PDS, still defined by lexicons, still displayed and remixed by apps. It can be as small as a journal or as large as a community of millions.",
+            "The public beta shipped with support across Bluesky, Self Hosted Social, Eurosky, Blacksky and Northsky, and more than 1,300 PDS hosts enabled it within 24 hours. That is the ecosystem doing a distributed rollout rather than one app turning on a feature.",
+            "Atmosphere Groups is the reference spec: groups that appear in multiple apps and move the way accounts do, with the Grain photo app shipping it. The alpha landed in August and the beta differs materially because of ecosystem pushback, which is the argument for designing in public even when the process is messy.",
+            "For a builder the appeal is concrete. Content addressing, repository-level sync and portable identity, scoped to a group instead of the firehose. If you have wanted to build a small social tool without inventing auth, storage and moderation from nothing, this is the first time the pieces line up."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "Who owns the artifact, and who can take it away.",
+      "articles": [
+        {
+          "title": "Bob fired 13 of his 16 engineers and calls it building again",
+          "source": "Armin Ronacher",
+          "url": "https://lucumr.pocoo.org/2026/11/28/bob/",
+          "why": "This is the hollowing-out story that lands on people who write software for a living, told without a villain.",
+          "body": [
+            "The sketch: Bob is 21 in 1999, sells a few thousand copies of a thingamabob, and spends 27 years building a niche software company for car enthusiasts and mechanics. Sixteen engineers. He never paid them much and never let anyone go. Twenty-seven years later revenue per employee is bad, he has been vibe-coding all year, and he fires all but three.",
+            "The three survivors spend their days reviewing PRs from Bob and his agent, waking up Monday to an avalanche. Bob feels like he is building for the first time since the mid-2000s. The arithmetic is on his side and the story is told from inside his head.",
+            "The twist is not that Bob is wrong about his own labour costs. It is that the same models that let him replace his engineers also removed the moat that made the niche defensible. His edge was special knowledge, appetite for reverse-engineering and access to the right cars. The models know most of that now, and the tools he uses to cut costs are the tools that let someone else replace him.",
+            "So he might end up leaner and better, or alone with fewer customers and no business. The three remaining engineers can see the same thing, which is why their motivation is low. There are more Bobs than anyone can count, and each one is making a locally rational decision with a collectively strange outcome."
+          ]
+        },
+        {
+          "title": "19 fake Ads Manager apps cleared App Store review in 12 days, and Apple sold two the top ad slot",
+          "source": "Hussein Saleh",
+          "url": "https://husseinsaleh.com/2026/12/01/fake-meta-ads-manager-apps-pass-app-store-review-apple-ads/",
+          "why": "Review-once is the assumption under every app store, package registry and plugin marketplace you depend on.",
+          "body": [
+            "Hussein Saleh searched the App Store for ads manager on November 30. The first result, marked as an ad, was not Meta's app. It was AdCampaign Analytics: two weeks old, no ratings, a Meta-like icon, an individual developer account, placed above Meta's own listing. The next day a different fake held the same slot.",
+            "The mechanism is a switch, not a payload. Each app carries a harmless decoy for review, a quotes tool or a shop ledger or an audience map, and a hidden part the attacker enables after approval. No update, so nothing new to review. Opened, they become Meta Ads Manager, load the real facebook.com login inside their own browser view, and read the session cookies: c_user, xs, datr. Two-factor does not help.",
+            "He reported the same scheme in July 2025 with samples, hashes and network captures. Apple removed apps one at a time and closed the report as out of scope. Sixteen months later there are 19 new ones, released in 12 days, and Apple is selling them placement.",
+            "The lesson generalises past Apple. Any gate that runs once, before the code executes, is a gate an attacker schedules around. If a decision depends on a binary you approved months ago, you are trusting the review rather than the artifact, and the review was of a different program."
+          ]
+        },
+        {
+          "title": "Neo4j shipped a new database in under three months, and one in six graph commits now declare AI help",
+          "source": "GDB-Engines",
+          "url": "https://gdb-engines.com/blog/how-neo4j-built-a-graph-database/",
+          "why": "The clearest case yet of a twenty-year-old infrastructure company answering an agent-era question with a new artifact instead of a feature.",
+          "body": [
+            "In April, on a podcast, swyx told Neo4j's CEO that graph databases for agent memory were probably overkill and that it probably fits in a single file. Seven months later Neo4j released Relate: embedded, in-memory, written in Rust, open source, experimental, one file.",
+            "The company is nearly twenty years old, earns more than $200 million a year and has raised over half a billion. Launching a new named product, free, with fresh branding, in under three months is not how incumbents usually respond to being told they are unnecessary.",
+            "The context explains how that is possible. Across the 90 open-source graph databases this author tracks, one in six of all new commits in the twelve months to mid-November declare AI help. In 2024 the same repositories had none. That is a commit-message census rather than a vendor productivity claim, and it is why a new database can appear inside a quarter.",
+            "Two things to take from it. The critique that it probably fits in a single file was correct enough to become the product, and the response was a cheaper artifact rather than a defence of the old one. When your category gets questioned, shipping the smaller thing is a stronger answer than arguing about it."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Scale checks and the return of the shelf.",
+      "articles": [
+        {
+          "title": "17 million lines of Lean, against Mathlib's 2.4 million",
+          "source": "micjm",
+          "url": "https://micjm.com/blog/yes-17m-lines-of-lean-is-a-lot",
+          "why": "It is the sanity check on AI-generated proofs that nobody ran: how big is big, actually.",
+          "body": [
+            "The Riemann proof arrived with a statistic attached: 17 million lines of Lean. The obvious follow-up is whether that is as large as it sounds. The author charted every Lean package on Reservoir, 938 of which have code on GitHub, plus the 259 famous theorems in Mathlib that have Lean proofs attached.",
+            "The median package is about four thousand lines. All of Mathlib is 2.4 million. The famous theorems mostly sit between 100,000 and 1.2 million lines of dependencies. Only three packages exceed 17 million: an in-progress AI proof at 88 million, a database-linkage project that is 98 percent script-generated at 36 million, and Anthropic's Fermat's Last Theorem at 27 million.",
+            "That last number is the one to sit with. The human FLT project led by Kevin Buzzard is roughly 60,000 lines and still unfinished. The AI version is about 450 times longer.",
+            "Neither figure says the proofs are wrong, since the kernel checks them. It says something about what machine proofs look like when no human has to read them: exhaustive case explosion where a person would have found the idea. As checking gets cheap, the interesting question moves from whether a proof is verified to whether it is comprehensible. The author discloses using an agent to research sources and draw the charts."
+          ]
+        },
+        {
+          "title": "Best Buy put 4K discs back on shelves because the decline stopped",
+          "source": "Media Play News",
+          "url": "https://www.mediaplaynews.com/the-odyssey-was-not-a-one-off-best-buy-putting-4k-uhd-discs-back-on-store-shelves/",
+          "why": "The counter-example to everything becoming a subscription, and the same logic that keeps an e-reader worth owning.",
+          "body": [
+            "Three years after pulling discs from stores, Best Buy is selling 4K UHD Blu-rays again in most locations. The CEO confirmed it on the November 24 earnings call, framed as growing collector interest in physical media, alongside immersive music shops in 14 stores. About fifteen titles are now sold by Best Buy directly rather than through the third-party marketplace it opened last year.",
+            "The numbers behind the reversal: US spending on disc reached roughly $870 million in 2025, down only nine percent, against a 23.4 percent drop the year before. 4K UHD alone grew about twelve percent, its first growth year since 2018. In the third quarter of 2026 total disc spending fell 5.5 percent to $188 million while 4K UHD rose 7.4 percent inside it.",
+            "So the category did not recover, it bifurcated. Commodity DVDs are not worth floor space and premium 4K is behaving like vinyl: higher price, collector audience, and the physical shelf as part of the product.",
+            "The pattern is worth naming because it applies to software. When a format's mass market erodes, the surviving segment is the one where ownership itself is the feature. E-readers, self-hosted services and offline-first tools all live there. The mistake is continuing to price for a mass market that has already left."
+          ]
+        }
+      ]
+    }
+  ]
+}

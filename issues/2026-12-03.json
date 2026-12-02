@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-03",
+  "headline": "The model is the cheap part now",
+  "intro": "Two prices moved this week. Hugging Face put a number on the open-weight discount, and Nvidia's reinstated CEO went to Congress while the White House floated buying a piece of the company. The rest of the batch is about the arrangement around the model: what a search agent admits, what a sketch costs you, where a CSV gets parsed, and who approves your SSH key.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "The supply chain's two new constraints: a subpoena and a benchmark.",
+      "articles": [
+        {
+          "title": "Nvidia's CEO is testifying while the White House talks about buying in",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/30/stock-market-today-live-updates.html",
+          "why": "Your inference bill now depends on a congressional calendar, not just a price list.",
+          "body": [
+            "Nvidia's reinstated chief executive spent 1 December in closed-door transcribed interviews with three House committees and faces a public Senate Banking hearing on 3 December about export controls. The same day, Semafor reported that President Trump has raised the idea of the US government taking a stake in the chipmaker. Nvidia closed up almost 3% on that report, even after Huang's prepared remarks conceded he did not believe Megaspeed's Alice Huang was a spy during their interactions. Treat the stake report as single-sourced for now.",
+            "Set the scandal aside. The shape is what matters: the largest company in the AI supply chain is simultaneously a congressional witness, a possible sovereign investment, and the vendor whose allocation decides whether your inference is cheap. Nvidia fell 25% in November on the affair, and Baird's read is that even a cleared CEO has little leverage against export controls and the state-level data-centre rules arriving next year.",
+            "For anyone renting compute, supplier risk has stopped being a capacity question and become a political one. The hedge is dull: keep a second path to inference, and price the model you would actually fall back to before you need it."
+          ]
+        },
+        {
+          "title": "Open weights are 70% cheaper per task, and a science benchmark away from irrelevant",
+          "source": "Hugging Face",
+          "url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+          "why": "Model choice is a cost decision again — pick per task, not per vendor loyalty.",
+          "body": [
+            "Hugging Face's fall measurement pass is the first place this year where the open-versus-closed argument has numbers on both sides of the same harness. On DeepSWE, where every model runs inside the same mini-swe-agent scaffold, GLM-5.3 and Kimi K3 resolve 69% of tasks against Claude Fable 5's 70% — at $3.99 per task versus $13.41. A one-point capability gap for about 70% less money.",
+            "Then it stops being true. On Artificial Analysis's Intelligence Index v5, the strongest downloadable weights score 32 against Opus 5.5's 58. On Terminal-Bench-Science the best open model manages 13% against GPT-6 Astra's 63%, with most open models under 10%. The lag is not uniform: two to five months for coding and tool use, and a category error for scientific research.",
+            "Underneath, the Hub has quietly changed what it is. Agent-tagged clients created about one in seven new repositories in September, and evaluation datasets went from 195 published in October 2025 to 2,801 in October 2026. It is becoming the place where capability gets audited, not just where weights get parked."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Four papers that each move the bottleneck one layer down.",
+      "articles": [
+        {
+          "title": "A proof for when Muon beats SGD, and where it cannot",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41906",
+          "why": "If you ever pretrain or fine-tune at scale, this tells you when the optimiser rewrite pays for itself.",
+          "body": [
+            "Muon, the matrix-sign optimiser behind a lot of recent pretraining wins, has always had a theory problem. Under the assumptions textbooks use for SGD — Euclidean smoothness, bounded gradient noise — plain SGD is already minimax optimal, so no worst-case argument can explain why Muon is faster. This paper changes the geometry instead of the claim: smoothness in the operator norm, stationarity measured by the nuclear norm, and a noise covariance that is a positive semidefinite matrix rather than a scalar.",
+            "Once you do that, dimension factors appear. SGD and SGD with momentum pay an order-m penalty in the deterministic term and an order-m times chi of the noise in the stochastic term, where chi measures how spectrally concentrated the gradient noise is. Muon avoids both, for a provable speedup between Theta(m) under isotropic noise and Theta(m squared) when the noise is concentrated.",
+            "The empirical half is the useful half. LLM layers show strongly concentrated noise; CNN layers do not. The measured gap between Muon and SGD vanishes on the CNNs exactly as the bound predicts. That gives you a testable prior: Muon should help where gradients are low-rank, and it is a wasted rewrite where they are not."
+          ]
+        },
+        {
+          "title": "The best search agent finds 64% of the answers and does not say so",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41869",
+          "why": "If your agent does research or triage, coverage is the metric you are not logging.",
+          "body": [
+            "Most agent benchmarks ask whether the agent found a good answer. MExAS asks whether it found all of them: ten corpora across fact-checking, programming, law and medicine, where missing one relevant case is the failure that counts. Frontier agents running the Codex and Claude Code harnesses were evaluated on exhaustive retrieval. The best, Opus 5.5, reached 64.4% F1.",
+            "The finding that should worry you is not the score. It is that Codex agents rarely flagged their results as potentially incomplete, even when they had reviewed less than half of the corpus. The agent's report and the agent's coverage came apart, and the report was the confident one.",
+            "That is a different failure mode from being wrong. An agent that says here are the three cases when there are nine has produced a document that reads exactly like a correct one. If you use agents for due diligence, literature review or log triage, the thing to instrument is coverage — how much of the input was actually opened — not only answer quality. The benchmark and its datasets are public."
+          ]
+        },
+        {
+          "title": "A sketch is a lossier prompt than a paragraph, and that is the finding",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41871",
+          "why": "With your CV background, this is the cleanest evidence that the perception step sets the ceiling, not the generator.",
+          "body": [
+            "The setup inverts the usual multimodal pitch. Take 23 parameterised mechanical systems, render them as annotated sketches, and ask 12 open-weight vision models to emit multibody simulation code, which is then checked for executability, graph isomorphism, and agreement with ground-truth parameters and trajectories.",
+            "Direct sketch-to-code works 23.9% of the time. Insert a code-agnostic intermediate representation — extract the mechanism first, generate code from the IR — and success doubles to 48.0%. Now hold the coder fixed and vary only the input: a text description reaches 94.8%, the same information as a sketch drops to 48.0%, and sketch plus text recovers 78.2%. The ablation says the gain comes from pre-selecting which element types are in the drawing.",
+            "So sketches are not a better prompt, they are a lossier one, and the paper's title is the actual result: perception, not simulation, is the bottleneck. Remaining failures cluster in reading the drawing, not writing the code. The transferable move is the middle layer — any pipeline turning a picture into something executable should have an explicit, checkable description in between, because that is where you can debug it."
+          ]
+        },
+        {
+          "title": "The self-improvement loop does not close by itself",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41901",
+          "why": "If you generate your own tests or fixtures with a model, this is why they pass and prove nothing.",
+          "body": [
+            "Recursive self-improvement for tool-using agents sounds like a loop: run the agent, collect what it did, turn that into training data, retrain, repeat. This paper's first result is that the loop does not close on its own. Even a capable agent loses the thread between what it actually did, what the training environment was supposed to test, and what the model learned.",
+            "The evidence is blunt. A vanilla agent left to generate its own environments showed no consistent improvement across iterations on tau-squared-Bench, BFCL-v4 or AppWorld. Their fix is to make each round traceable: a behavioural map of recurring patterns, environment construction checked against the intended training target, and context refinement that carries feedback forward. With that scaffolding, the same target models improve substantially on all three.",
+            "The lesson generalises past reinforcement learning. Whenever you let a model generate its own tests, fixtures or environments, the binding constraint is fidelity — whether the generated thing actually exercises the behaviour you meant. That is an engineering problem with a diffable artifact, not a prompting problem, and it is why generated evals keep passing."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Three interfaces doing more work than the code behind them.",
+      "articles": [
+        {
+          "title": "Datasette parses your 400MB CSV in the browser now",
+          "source": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+          "why": "A pattern you can steal for any small tool that has to eat a big file.",
+          "body": [
+            "Datasette 1.0a46 landed a feature that is boring in the best way: you can import a CSV or TSV of any size through the browser. The file is streamed and parsed client-side, then sent to the existing insert API in batches, so the server never accepts a multipart upload and never writes a temp file. Simon Willison's demo pushes 26,000 rows in a few seconds.",
+            "The design choice is the interesting part. Parsing in the browser moves the memory cost to the machine that has it, keeps the write path as the one insert endpoint you already trust and can rate-limit, and makes a local-first tool work on files too large to hold server-side. The same alpha adds real many-to-many display and editing, incoming foreign keys on row pages, and a column picker.",
+            "For small tools that is the pattern to copy: one narrow, idempotent write API, and let the client do the shape-shifting. It is how you get import a large file without a queue, an upload service, or a cron job to clean up half-written files."
+          ]
+        },
+        {
+          "title": "Ask for a poster and get an SVG you can still edit",
+          "source": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+          "why": "You make cards, posters and diagrams; this is the workflow that leaves you something editable afterwards.",
+          "body": [
+            "Simon Willison's argument is that text-output models have quietly become decent designers, and that the fact they emit code rather than pixels is the part that matters. He asks Gemini 4 Neon for a 1970s-style SVG poster about kakapo conservation, iterates with screenshots of the render, and gets something that looks designed — and that he can open in Inkscape and edit text, layers and type directly.",
+            "The comparison is concrete. Bitmap image models still smear text, glitch at zoom, and are flat: you can describe a change or annotate the picture, but you cannot grab one element. SVG, HTML and CSS, canvas, a Blender script or a PDF all have real fonts, real layers and a diff. Any format a script can emit is now a design target, which is also why so much vibe-coded game art holds up.",
+            "The honest framing is a bitter-lesson moment. He assumed Anthropic needed a specialist image model to compete on design, then Claude Design shipped built on code-driven images. For explanatory diagrams, posters, UI and visualisations — most of what a developer actually needs — code is the better medium. Keep a bitmap model for photographs."
+          ]
+        },
+        {
+          "title": "Move the SSH key out of the filesystem and behind an approval",
+          "source": "jola.dev",
+          "url": "https://jola.dev/posts/you-cant-afford-ssh-keys-disk",
+          "why": "Your laptop is the softest target in your homelab; this puts the key behind a dialog instead of a path.",
+          "body": [
+            "Johanna Larsson's argument is narrower than the headline: the problem is not keys on disk, it is keys that exist as files another process can read. Her fix keeps the private keys only in Bitwarden, enables its SSH agent, and points everything at the agent socket — IdentityAgent in ssh config, SSH_AUTH_SOCK in the shell config — then deletes the on-disk copies. A separate key signs git commits, so pushing requires approvals on two different keys.",
+            "The honest caveat, which the comment threads got right: an encrypted key with a passphrase is not the same exposure as a plaintext one, and an unlocked agent that approves everything is its own risk. What actually improves is the approval boundary. Every use becomes an event you can see, tied to a device and a locked vault, instead of a file that any script running as you can copy.",
+            "That is the direction credentials are moving in general: away from secrets you hold, toward grants you approve. If your deploy scripts assume a key file exists at a fixed path, they will now break pleasantly instead of silently."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "A television network, a writing rule, and a robot that can spin a pen.",
+      "articles": [
+        {
+          "title": "37 channels of Internet Archive television, always on",
+          "source": "Spelunkr",
+          "url": "https://spelunkr.tv/",
+          "why": "Something to leave running on the X4 Pro when you want to stop choosing for twenty minutes.",
+          "body": [
+            "Spelunkr is a free television network built entirely from the Internet Archive's forgotten uploads: 37 channels, roughly 4,400 hours of material, scheduled and synced so everyone watching sees the same thing at the same time. Saturday morning cartoons, five-hour sitcom marathons, Unsolved Mysteries blocks, a channel called Mandatory Viewing. No account, no ads, no checkout — the site notes there is no checkout to find.",
+            "The constraint is the product. A linear schedule means you cannot pick; you arrive in the middle of something and either stay or leave. After a decade of feeds that optimise for the next item, that is a genuinely different posture, and it only works because the archive is deep enough that a session does not repeat.",
+            "It is also a good example of building on public infrastructure without scraping anybody: every tape plays from archive.org, and the interesting engineering is the sync and the cataloguing rather than the content. Cheap to run, hard to copy, and it makes the Archive's case better than any fundraising page."
+          ]
+        },
+        {
+          "title": "Tell the reader in sentence one whether this post is for them",
+          "source": "danielsada.tech",
+          "url": "https://danielsada.tech/blog/assume-people-are-not-interested-in-your-blog-post",
+          "why": "You publish weekly on invasikode; the first two sentences are doing more work than the outline.",
+          "body": [
+            "Daniel Sada's post is one idea, stated in its first line: assume nobody is interested, and tell them in one sentence whether this particular piece is for them. At Snowflake the email etiquette was literally if you do not work in this part of the code, you can stop reading. He applies the same rule to posts: name the audience up front so a reader can leave without feeling tricked, then spend the rest of the words on the people who stayed.",
+            "This lands differently in 2026 than it would have in 2020. When a plausible 2,000-word post costs a prompt, the scarce resource is not text, it is the reader's decision to keep going — and a post that never says who it is for asks every reader to make that decision blind.",
+            "Practically: put the audience and the payoff in the first two sentences, keep the setup shorter than feels comfortable, and treat length as something you spend rather than something you demonstrate. The post itself is about 400 words, which is the argument."
+          ]
+        },
+        {
+          "title": "0% to 98% on pen spinning, by fixing the simulator instead of the policy",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2611.41908",
+          "why": "The best example this month of the fix being upstream of the thing that fails.",
+          "body": [
+            "A robot hand spinning a pen sounds like a demo. It is one of the harder sim-to-real problems around: the task needs precisely timed forces and contact transitions, and a policy trained in simulation transferred to the real hand with 0% success, even after calibrating actuators, delays and contact models.",
+            "The fix was not more domain randomisation. Human guidance and coarse contact reasoning located corrections; those were optimised on the real robot to get a first success; the resulting trajectories trained a hybrid simulator with a per-contact neural compensation term. That closed enough of the contact gap for policy refinement in simulation to work, and real-world residual reinforcement learning handled the rest. Across ten tasks and two hand embodiments, mean success went from 0% to 98%, with sustained rotation past 20 minutes and one run at 30 minutes, about 268 pi radians.",
+            "The transferable idea is that the simulator was the broken component. When a policy fails in reality the instinct is to train harder; here the productive move was to repair the model of the world with a handful of real trajectories, then train. Same instinct as fixing the eval instead of the model."
+          ]
+        }
+      ]
+    }
+  ]
+}

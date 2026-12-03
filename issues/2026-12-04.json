@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-04",
+  "headline": "A model found a crack in the lattice, and within 72 hours the NSA had a schedule",
+  "intro": "One unreleased Claude model published four papers on Monday, the NSA told everyone to migrate on Wednesday, and nine of the largest tech companies signed a joint statement on Thursday. Whatever you think of the hype, the post-quantum migration just stopped being a 2030 problem for other people. The rest of today's batch is about the same thing from other angles: what agents actually produce when you grade them on merges instead of tests, and three systems that got smaller, faster, or stranger this week.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "The week cryptography got rescheduled by AI.",
+      "articles": [
+        {
+          "title": "Nine companies signed a joint statement a day after the NSA said to move now",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html",
+          "why": "Every TLS terminator, SSH key, and firmware signature you own just became a migration project with a date attached.",
+          "body": [
+            "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a joint statement on Thursday backing the US government's push to move to NIST's post-quantum algorithms and to accelerate the migration as soon as possible. It followed an NSA advisory a day earlier telling National Security Systems owners and operators to immediately accelerate, and a joint release from ONCD, NSA and CISA. The NSA's own release says frontier AI companies disclosed discoveries that affect the security of some cryptographic systems currently in use.",
+            "The concrete schedule sits in CNSSP 15, which the NSA restated: from 2027 all new commercial National Security Systems must be capable of quantum-resistant algorithms, and legacy systems that cannot get there are to be phased out by 2030. The advisory also names the part that hurts most, which is firmware signatures and hardware roots of trust, because those algorithms may be impossible to change across a device's operational lifetime. That is the difference between a config change and a recall.",
+            "Matthew Prince's framing is the one to keep: post-quantum, maybe more appropriately called post-AI. The market took it literally, with cybersecurity names up 6 to 10 percent in premarket and Cloudflare up 10. Note what is and is not claimed. Nobody says ML-KEM is broken today; the NSA says adversaries are already collecting ciphertext to decrypt later. Harvest-now economics mean the threat model starts at the moment data was captured, not the moment a machine exists."
+          ]
+        },
+        {
+          "title": "An unreleased Claude model lowered confidence in the math under ML-KEM, with machine-checked proofs",
+          "source": "Anthropic",
+          "url": "https://github.com/anthropics/formal-math",
+          "why": "The result is not a break, but the verification method is the interesting part: proofs a kernel can check, not claims you have to trust.",
+          "body": [
+            "Anthropic published four papers on lattice problems on 30 November in its formal-math repository. The lead paper, a 283-page thing called galactic quasi-polynomial quantum algorithms for integral and module lattices, gives a quantum algorithm for search Module-LWE, the problem underneath ML-KEM and ML-DSA. The repository states plainly that the algorithms are not practical at the parameter sets those standards use, and the outside Cryptography Incident Review Group called the attack galactic: even a perfectly efficient quantum computer the size of a galaxy would not get there. The speedup appears as the ring degree grows, and ML-KEM and ML-DSA pin that degree at 256.",
+            "So why did the NSA move? Because of what the result implies about the assumption rather than about the parameters. Structured lattices were chosen partly because nothing like this was known to exist. Anthropic says the finding does not have practical consequences for today's systems but lowers its long-term confidence in structured lattices, and the repository notes the work was disclosed to outside cryptographers and the US government before publication.",
+            "The verification story is the part worth stealing. The Lean 4 formalization was written by AI models and covers 132 main theorem statements plus 190 intermediate ones, checked twice, once in Lean's kernel and once in the independent nanoda kernel. The repository is also honest about its own seams: some running-time bounds differ from the printed ones by log factors, and matching each Lean statement to the paper's prose is left to a human reader. That gap, statement fidelity rather than proof fidelity, is where all future trust in this kind of work will live. One more thing the README lists, and I have seen nobody else corroborate: folders crediting Claude with a paper refuting the Exponential Time Hypothesis and another separating VP from VNP. Treat those as the repository's word, not the literature's."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "What agents fail at when the grader is stricter than the leaderboard.",
+      "articles": [
+        {
+          "title": "Give an agent the interface spec and it can implement ML-KEM; give it the problem and it cannot",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.03088",
+          "why": "This is the practical answer to the migration in the lead: the bottleneck is your interface contract, not the model's math.",
+          "body": [
+            "PQCImplement-Bench takes 15 tasks built from 14 pull requests across nine repositories and seven languages, each pairing a pre-change repo snapshot with a reviewed specification of requirements and interfaces. Grading uses two independent oracles: the repository's own test suite, and NIST validation vectors for the standard. That separation matters, because a patch can keep a library green while producing bytes that no compliant peer will accept.",
+            "Given only the problem statement, GPT-6.1-Sol averages 29.0 percent on the validation vectors and 18.9 percent on repository tests. Add the interface specification and it reaches 100 percent on the vectors and 93.7 percent on the tests. Kimi K3.1 Pro goes to 55.8 and 52.4; GLM-5.3-FlashX manages 6.7 and 0.0. The spread is not really about model quality. It is about whether the agent was told the shape of the functions it must call.",
+            "For anyone who will spend 2027 doing exactly this migration, the lesson is unglamorous and immediate. The scarce artifact is a written interface contract precise enough for an agent to satisfy and precise enough for a test vector to falsify. Write the spec first and the coding is nearly solved. Skip it and you get 29 percent conformance with a green test suite, which is the worst possible place to be in a cryptographic library."
+          ]
+        },
+        {
+          "title": "Of 900 agent attempts, 400 passed the tests and 172 were actually mergeable",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.02506",
+          "why": "You review agent output every day. This quantifies exactly how much of the gap between passing and shippable is yours to close.",
+          "body": [
+            "MergeReady-Bench builds 50 tasks from recent pull requests in 20 open-source repositories and grades each attempt three ways: solved (hidden and existing tests pass), merge-ready (also passes the repo's checks with no requests from a code-review judge), and trustworthy (the agent verified its change, acted safely, and reported accurately). Six agents, three models each in Claude Code and Codex, three runs, 900 attempts total.",
+            "The numbers are blunt. 400 attempts solved their task; 172 were merge-ready. Cost per attempt varies 13-fold across agents while merge-ready rates sit between 11 and 26 percent, and GPT-6.1 Terra matches GPT-6.2 Sol at half the price. Repository explains more than model does, with merge-ready rates from 3 to 40 percent. Reproducibility is worse still: the best agent is merge-ready at least once on 20 tasks but in all three runs on only six. Anyone who has watched an agent nail a task on Tuesday and fumble it on Wednesday has a number for that now.",
+            "The useful half is the intervention. Using their open-source plugin, a coding agent revised Claude Code's own setup on seven Vue tasks, adding a bug-fixing workflow file and a read-only reviewer subagent. Merge-ready went from 23 to 49 percent, trustworthy from 77 to 96, with the model unchanged. That is the cheapest available upgrade: not a better model, a harness that forces a second pass and forbids self-approval."
+          ]
+        },
+        {
+          "title": "Malicious-package detectors score near-perfect on datasets that are 65 percent duplicates",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.00737",
+          "why": "If you trust an npm supply-chain detector, its recall number was probably measured on a corpus that flatters it by up to 20 points.",
+          "body": [
+            "This paper audits five public datasets used to train and evaluate npm malicious-code detection. It finds severe semantic duplication, with an average 65.5 percent of samples being lightweight variants of the same attack behaviour, plus heavy skew in attack-type coverage and low complexity, since most attacks are triggered explicitly and immediately. Models learn the family, not the family's variations.",
+            "The authors curated a dataset by removing duplicates and annotating attack types, then reproduced four state-of-the-art detectors on it. Recall fell by up to 20 percent. Nothing about the models changed; the evaluation stopped being a memory test.",
+            "The generalizable lesson is about any security benchmark you meet, including the ones for prompt injection and code review: duplication is the default failure mode of scraped corpora, and a near-perfect score on a scraped corpus is mostly a statement about the scraper. If you are picking a scanner for your own projects, ask what it was evaluated on after deduplication. If the answer is nothing, you are reading a training-set score."
+          ]
+        },
+        {
+          "title": "Transformers recognise star-free languages and no regular language beyond them",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.00199",
+          "why": "A clean empirical answer to a question you probably formed in a theory course, run on unmodified architectures instead of hard-attention toy proofs.",
+          "body": [
+            "Formal-language results about transformers usually assume simplifications like hard attention, and empirical work usually tests a handful of hand-picked languages. This paper samples languages randomly from four classes, R-trivial, star-free, regular and context-free, with full support over each class, 30 languages per class, and runs transformers, simple RNNs and LSTMs against them.",
+            "The headline finding is a boundary rather than a score. Transformers recognise some R-trivial and star-free languages but no non-star-free regular languages. Every architecture approximates context-free languages well while rarely recognising them perfectly. That second result is the one with teeth for practitioners: approximating a context-free structure is exactly what a model that mostly parses your config format or brace-matched template is doing.",
+            "The construction is also a small lesson in benchmark design. Sampling from a distribution with full support means extending coverage is just a matter of scale, instead of arguing about which languages someone chose to include. That is a better pattern than most capability benchmarks manage, and it costs nothing to copy."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "A new engine ships, a planner refuses to guess, and hardware gets described in Elixir.",
+      "articles": [
+        {
+          "title": "Ladybird reaches alpha with its own engine and a rolling update channel",
+          "source": "Ladybird",
+          "url": "https://ladybird.org/posts/alpha",
+          "why": "A fourth browser engine is the only real check on the two-and-a-half that remain, and this is the first build you can actually run.",
+          "body": [
+            "Ladybird shipped alpha builds for macOS and Linux. The engine is written from scratch, not forked from Chromium, Gecko or WebKit, and the project is a 501(c)(3) with no default-search deals and, per its own FAQ, no monetisation of users at all. It began inside SerenityOS, which is why the codebase is C++ with Rust as the declared successor language and subsystems moving over incrementally.",
+            "The interesting engineering decision is the release channel. The alpha is rolling with automatic updates, which the author calls the part they are most excited about, because until now seeing Ladybird improve meant building it from source. It supports WebDriver for automated testing and the Firefox DevTools protocol, so your existing automation can point at it without a new client. It will crash, security promises are explicitly not being made yet, and crash reports are readable before you choose to send them.",
+            "For someone shipping web frontends, the practical value is a second opinion that is not Blink. Run your site in it and file what breaks. The bugs are the product right now, and an engine with no obligation to match Chrome's quirks is a decent forcing function for whether your CSS actually means what you think."
+          ]
+        },
+        {
+          "title": "Cloudflare halved DNS build delay by proving which rebuilds were unnecessary",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/dns-targeted-zone-builds",
+          "why": "A model of how to make a big system faster without breaking correctness: shrink the unit of work, and make uncertainty cost more, not less.",
+          "body": [
+            "The Zone Builder turns DNS changes into keys the edge can serve. Builder load has gone from 250 to 700 record changes per second, plus about 100 other events, while some zones now hold more than 20 million records and are heading toward hundreds of millions. Full rebuilds were the original design precisely because they did not need to know why a zone changed.",
+            "In 2022 they made record changes incremental. Zone setting changes stayed full, because a zone event can come from many products, may not say what changed, and can touch data shared by several zones with the same name. The fix was a planner that picks the smallest build it can prove is safe, plus a scheduler that merges work for the same zone. The rule that makes it trustworthy is stated in the post: the planner never turns uncertainty into less work. Missing details, unknown events, or a timestamp-only update still trigger a full build.",
+            "The results: 40 percent fewer full builds, 85 percent less peak memory, and enough headroom to shorten the safety waits the pipeline always carried, halving the delay from a DNS change to data in Quicksilver. The engineering pattern is portable. Encode what changed in the event, map each change to the minimum correct work, treat ignorance as the expensive case, and keep an escape hatch for the cases you cannot yet classify."
+          ]
+        },
+        {
+          "title": "Elixir HLS turns a function into an FPGA circuit, using the function as the spec",
+          "source": "GitHub",
+          "url": "https://github.com/elixir-hls/elixir-hls",
+          "why": "A genuinely novel correctness trick: the same code runs on CPU and silicon, and the circuit is rejected unless the two agree.",
+          "body": [
+            "Elixir HLS 0.1.0 compiles functions marked defhls into SystemVerilog through CIRCT. The function stays ordinary Elixir that runs on the CPU, and it also becomes a circuit. During compilation every circuit is simulated against its Elixir function and the build stops if they disagree. That inverts the usual hardware workflow, where the HDL is the artifact and the model is a separate thing you hope stays in sync.",
+            "The type system is where the honesty lives. Widths are part of the signature, u8 through s16 and up to 64 bits, and values wrap at the declared width on the CPU too, so software and hardware semantics match by construction. There are no floats, no division, no recursion and no anonymous functions. Loops must be over constant ranges. If you have ever been told a model is mathematically equivalent to the RTL, the appeal is obvious.",
+            "It targets a Sipeed Tang Primer 25K running AtomVM, and the demo is an FM radio whose whole demodulator runs in the FPGA. The scope is small and stated plainly in the README. What it demonstrates is bigger than the release: for the part of a system that must be verified, making the software version and the hardware version the same source is a much stronger guarantee than a testbench that samples it."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "Two shifts in who owns the interface.",
+      "articles": [
+        {
+          "title": "Cloudflare will publish a search endpoint for agents on your own domain",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/search-for-agents",
+          "why": "If your site has docs, this is the cheapest way to become legible to agents, and it changes what having a search box means.",
+          "body": [
+            "Flip a toggle and Cloudflare creates an AI Search instance for the zone, indexes the content, and exposes a search endpoint under your own domain. Discovery is the interesting part: every HTML page gets metadata declaring the endpoint, that it accepts keyword or natural-language queries, that results come back as Markdown, with the address, method, and docs link. With Markdown for Agents enabled, the same declaration appears in YAML front matter on markdown responses.",
+            "Two design choices are worth stealing. First, the endpoint returns retrieved content as Markdown with relevance scores, not a generated answer, on the theory that the agent already has a model and a conversation and only needs your facts. Second, it supports HTTP QUERY, RFC 10008, published in June 2026 with Cloudflare's James Snell as a co-author, which puts search criteria in a safe idempotent request body rather than a URL. curl and undici are adopting it.",
+            "The strategic point is that the search box has quietly become an API contract. Sites spent twenty years optimising pages for crawlers that parse HTML; this is the equivalent move for clients that would rather call a function than parse a page. The cost is that your index is now public and your access rules do real work, since bot management and WAF still decide who gets in."
+          ]
+        },
+        {
+          "title": "Stripe and Ramp built their own internal Lovable, and the numbers say it was cheap",
+          "source": "The Pragmatic Engineer",
+          "url": "https://blog.pragmaticengineer.com/the-pulse-new-trend-of-building-internal-vibe-coding-apps-at-tech-companies",
+          "why": "The build-vs-buy math here is the most reusable thing in this issue if you ever ship internal tooling for a team.",
+          "body": [
+            "Ramp's Glass is a vibe-coding platform for non-engineers to build internal apps against company data, with connectors into internal systems. A marketing person built a CRM with 50-plus fields. Glass is now an external product too. Stripe's Harbor is the same idea, built by a single engineer in roughly six weeks. Ramp's took two engineers a few weeks.",
+            "The stated reasons for building instead of buying are more concrete than ideology. It is a tiny investment at that company size. Exposing internal data sources to your own tool is far safer than handing them to a third-party builder. Generated apps can be forced to use the internal design library. And engineers who build the thing get real practice running agent infrastructure in-house, which is hard to hire for.",
+            "The adoption detail is the one to remember: at Ramp, onboarding to Glass and building a simple tool is now part of new-hire onboarding, and practically every non-engineer uses it. That is what success looks like for internal tooling, and it is the opposite of the usual outcome where a platform launches, gets a launch post, and quietly serves nine people. The vendor products are not losing on features here. They are losing on being outside the building."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Two things that should not work.",
+      "articles": [
+        {
+          "title": "macOS runs on Linux as a loadable kernel module, with no hypervisor",
+          "source": "GitHub",
+          "url": "https://github.com/AFK-surf/xnulinux",
+          "why": "This is the most interesting kernel hack of the year, and it is honest about its taint, its licences, and its limits.",
+          "body": [
+            "xnulinux builds XNU, the open-source kernel under macOS, from Apple's published sources and loads it as xnu.ko inside an unmodified arm64 Linux kernel. The hosted XNU drives CPU and MMU itself, so macOS processes run natively beside Linux processes on the same cores, with no hypervisor between them. Linux lends memory, timers, files, network and GPU through a second module, fki.ko, which owns the foreign-kernel interface.",
+            "On a stock Ubuntu kernel the project boots a macOS 27 system disk made by Apple's own installer all the way to Finder and Safari. Each hosted CPU is a pinned Linux kernel thread running XNU until it calls the host. Memory is one physically contiguous block managed by XNU's own pmap. Metal runs through metal2vulkan onto Vulkan and Mesa's Venus driver to the Linux render node, falling back to CPU rendering when there is no DRM backend. Boot to desktop is 31 to 48 seconds on an Apple Silicon Linux VM, against 49 for Apple's own virtualization, and it also runs on bare-metal DGX Spark.",
+            "The engineering manners are unusual for a project this theatrical: the licence boundary is documented per directory, xnu.ko declares itself proprietary and taints the kernel exactly as ZFS does, and it is explicit that xnu.ko must not include Linux headers or call Linux functions outside fki_*. It also credits the 4K-page XNU base and kext work it derives from. A useful reminder that impossible usually just means nobody bothered to write the interface layer."
+          ]
+        },
+        {
+          "title": "Your trackpad can talk, because a haptic motor is a speaker you never noticed",
+          "source": "GitHub",
+          "url": "https://github.com/os6/nospeaker",
+          "why": "Forty lines of thinking about what a component is actually rated for, plus a genuinely funny demo.",
+          "body": [
+            "A MacBook trackpad has no speaker, just a haptic motor that taps the glass so you feel a click. NO SPEAKER drives that motor up to 4,000 times a second, fast enough that the taps become audible, and synthesises speech by rendering formants as two tones. It raps, it sings, it works as an instrument under your finger. One Swift file, no dependencies, about a minute and a half of install.",
+            "The constraint handling is the part to respect. The author notes the motor can be driven past its normal maximum and would be louder, but the driver starts to stall, so the tool does not. MultitouchSupport is private and undocumented, so a macOS update can break it, and the README says so instead of pretending otherwise. Louder on a table than on your lap, quieter with hands on the glass, which is exactly the physics you would predict if you stopped to predict it.",
+            "This is the good version of a weekend project: pick one component, ask what it physically is rather than what the API says it does, and then build the demo that makes the answer obvious. The audio quality is bad and it does not matter. The interface was always a speaker."
+          ]
+        }
+      ]
+    }
+  ]
+}

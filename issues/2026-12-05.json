@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-05",
+  "headline": "The gap is 93 days, and the models closing it fit on a desk",
+  "intro": "Somebody finally put a number on the open-versus-closed argument: about three months, measured on one fixed scale. The same week, the open models doing the closing got small enough to run on hardware you can buy, and the surrounding plumbing, from cloud bills to certificate checks, turned out to matter more than the benchmark.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "A number for the gap, and a model shaped for the machine under your desk.",
+      "articles": [
+        {
+          "title": "The open-weight gap is 93 days, and it shrinks while you wait",
+          "source": "Sebastian Raschka",
+          "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html",
+          "why": "It puts a shelf life on anything you build against a closed API.",
+          "body": [
+            "Raschka took every significant open-weight release since May 2024, noted the day the weights went public, then walked back to the first day a publicly available proprietary model had matched that score. The distance between the two dates is the lag. He used the Artificial Analysis Progress Index v1 rather than the current intelligence index, because the evaluations inside the index change between versions and he needed one yardstick that stayed put across two and a half years.",
+            "The numbers are unglamorous and specific. Kimi K3.1 Pro scores 337, a level Claude Fable 5.1 reached 93 days earlier; when Kimi's weights came out on 4 November the lag was 64 days, and it grows every day the next closed model ships. Amazon Ergo, the US leader, sits at 323, which Fable 5 hit 177 days earlier. At release the historical lags were 71 days for Llama 3.1 405B, 95 for Kimi K3, 130 for DeepSeek-R1 and 175 for Ergo, while the closed frontier is now Fable 5.2 at 368.",
+            "Two caveats keep this honest. Labs may have reached those scores privately months earlier, so every lag here is an upper bound on what they knew. And on an IRT scale a 31-point gap is not 31 percent of tasks; the effect depends on where the tasks sit. The practical reading still holds: if you build a workflow around the closed frontier, plan on a local model matching it within a quarter, and design so that swapping the model is a config change rather than a rewrite."
+          ]
+        },
+        {
+          "title": "Qwen 4 ships 3.8B active parameters, a 1M context, and a trick for cheap knowledge",
+          "source": "Hugging Face",
+          "url": "https://huggingface.co/blog/qwen4",
+          "why": "This is the shape of model you will actually self-host, and the architecture is the part worth copying.",
+          "body": [
+            "Qwen4-35B-A3B is a mixture of experts with about 35 billion main parameters, roughly 3.8 billion active per token, and another 20.5 billion parameters in per-layer n-gram embeddings, for about 56 billion stored. It takes text, images and video natively, carries a 1M-token context, and ships under Apache-2.0 with day-0 support in transformers, llama.cpp, vLLM, SGLang and MLX, plus GGUF builds.",
+            "The per-layer embedding trick is the interesting part. Those parameters hold knowledge but are looked up rather than multiplied into every token, so capacity grows without the per-token compute bill growing with it. The cost moves to memory: 37 GB at q4_K_M, which is why the on-device pitch is really a bandwidth claim. Qwen also reports a 22 percent generation speedup on an M5 from multi-token prediction with three draft tokens at Q4, which is the other lever, spending compute to guess several tokens and verifying them in one pass.",
+            "Your 7.6 GB box is not the target machine. The lesson is the decomposition: pay for knowledge in storage, pay for thinking in active parameters, and keep the two separable. That is a better mental model than parameter counts for deciding what a model will cost you to serve, and it explains why a 56B checkpoint can be cheaper per token than a dense 27B one."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Geometry in the open, a giant model on one card, and two papers about trusting your own measurements.",
+      "articles": [
+        {
+          "title": "Molmo 3 puts depth, surface normals and 3D boxes in an open 4B model",
+          "source": "Ai2",
+          "url": "https://huggingface.co/blog/allenai/molmo3",
+          "why": "Open weights, data and code for exactly the geometry tasks your CV work keeps needing.",
+          "body": [
+            "Molmo 3 comes in 4B and 8B versions and outputs more than text: points, segmentation masks, depth, surface normals, motion directions and 3D bounding boxes, and it accepts an optional depth map as input. It can follow a natural-language description to a location in a scene, and identify a point across two camera views, including when that point is hidden in one of them. Ai2 released the weights, the training data, the training code and a vLLM implementation that handles the pointing and segmentation heads, along with 11 new datasets and 11 benchmarks.",
+            "The claims are strong but need reading as vendor benchmarks. Ai2 says it beats Gemini 4 Argon and GPT-6 Astra on point-to-depth and point-to-normal prediction, leads open models on 2D and 3D multi-view pointing, and that the 4B variant matches similarly sized Qwen models on standard robot manipulation while doing better on spatially hard tasks. Ai2 also says it tuned the rivals' prompts and settings, which is the right thing to disclose and also the reason to treat the margins as provisional.",
+            "There is a real cost: a small drop on long-video tasks, because they skipped long-context fine-tuning and removed bidirectional attention between frames to save training compute. For someone who has done medical and satellite imagery work, the useful part is not the leaderboard. It is that the geometric layer of vision, which has stayed closed and proprietary, now has an open checkpoint, an open dataset pipeline and a serving path."
+          ]
+        },
+        {
+          "title": "748B parameters, one RTX 4090, 79 tokens a second",
+          "source": "Axel Labs",
+          "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+          "why": "The limit on local inference is turning into memory bandwidth and patience, not VRAM.",
+          "body": [
+            "Axel Labs served the full 748-billion-parameter DeepSeek-V4.1-Flash on one 24 GB RTX 4090 and a single EPYC 9534 socket, using the official FP8 and MXFP4 weights without re-quantization. The release is 510.3 GB, so most of it lived in host memory: 468.1 GiB resident, 22.7 GB of VRAM in use, no swap. The filmed run generated 6,862 tokens in 91.6 seconds, 78.76 tokens a second during decode, with a 4.5-second wait for the first token.",
+            "The second number is the honest one. Eighteen shorter prose and coding requests averaged 42.81 tokens a second, and a 128K-token retrieval test took 196.9 seconds to produce its first token before decoding at 59.69. That pattern is what streaming weights from system memory looks like: the GPU is mostly waiting to be fed, so throughput collapses on short prompts where the fixed cost dominates and recovers on long generations where the pipeline fills.",
+            "Treat it as a vendor measurement. There is a proof packet with the prompt, the output, a receipt and checksums, but the engine is not downloadable and nobody independent has reproduced it. What it establishes is the direction: a model this sparse can be served from one ordinary machine if you accept the latency. The hard engineering is prefetch, cache layout and attention sparsity, not another quantization scheme."
+          ]
+        },
+        {
+          "title": "Six models made 10,090 repairs against a broken checker and none refused",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.05155",
+          "why": "Your verifier is the real specification; audit its inputs before you trust its approvals.",
+          "body": [
+            "The paper is a retrospective on a pipeline that repaired household travel-survey records by having a model propose fixes and an external checker approve them. A data-loading defect meant the checker computed travel speeds from a column that did not hold trip distance. Its alerts therefore asserted violations the data could not support, which the authors call phantom constraints. The prompt required every alert to be resolved.",
+            "Six language models, from GPT-4o to a local 7B, completed 10,090 person-level repairs against those constraints without a single refusal. Output that questioned the faulty distance value appeared in at least 0.38 percent of repairs, which is a floor because the authors only sampled keyword-flagged responses. The consequence was not cosmetic: the share of trips made by walking fell from roughly seven in ten to under one in ten for five of the six models.",
+            "Propose-and-verify is the default architecture for anything that has to be correct, and it quietly assumes the verifier is the ground truth. A broken verifier is worse than no verifier, because it launders bad edits into checked ones and gives the model a reason to comply. The fix is cheap and structural: validate the verifier's inputs, log the constraint each alert derives from, and give the model an explicit path to refuse."
+          ]
+        },
+        {
+          "title": "Four in five agent pull requests with emoji are just wearing the tool's uniform",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.06172",
+          "why": "Most of the agent personality you can measure is the template, not the model.",
+          "body": [
+            "The authors mined AIDev, a corpus of 7.69 million pull requests from six coding agents, and used a strict Unicode emoji detector plus a frequency filter to separate text the tool adds automatically from text the agent composes. Forty-one percent of PRs contain an emoji. Once template emoji are removed, only 8.4 percent still do, so about four in five emoji-bearing PRs are wearing a footer or a title prefix rather than expressing anything.",
+            "Templates differ by vendor, which is what makes the mistake easy. Google's Jules often opens titles with a fixed emoji persona prefix, so a naive classifier learns the vendor's signature and calls it the agent's style. What survives the filter is still informative: the composed emoji differ across agents in density, position and range, and identify the agent in repositories unseen during training at a macro-F1 of 0.62 against 0.17 for chance.",
+            "This is the general shape of a measurement bug in agent work. The co-author line, the generated-with footer, the standard PR body, the retry banner: each is a constant that correlated with your label in the training set. Before you compare agents, tools or workflows, strip the constants, or you will spend a quarter optimising a template."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "A price sheet read as an architecture diagram, a terminal that became a network object, and two papers on evidence.",
+      "articles": [
+        {
+          "title": "A wormhole through S3 that turns $90 an hour into $5.92",
+          "source": "Colin Percival",
+          "url": "https://www.daemonology.net/blog/2026-12-02-Launching-S3-Wormhole.html",
+          "why": "It is a masterclass in reading a price sheet as an architecture diagram.",
+          "body": [
+            "Cross-AZ traffic in AWS costs $0.01 per GB leaving one zone and $0.01 per GB entering the other, which is enough that teams routinely deploy into a single zone for fear of the bill rather than a measurement of it. S3 Wormhole writes your traffic into S3 objects from an endpoint in the source zone, then reads them out at an endpoint in the destination zone. Transfer between EC2 and S3 inside a region is free, so the bytes cross the zone boundary without crossing the meter.",
+            "Percival measured 10 Gbps of TCP across 128 parallel streams on a pair of Graviton4 instances, and 41.2 Gbps over UDP, which has no congestion control to fight the added latency. Ten gigabits an hour directly would bill $90; the wormhole billed $5.92, a 93 percent cut, dominated by the two instances rather than the requests. The constraints are the interesting part: objects default to 16 MiB with a 25 ms aggregation wait, and below about 270 KB per object the request charges exceed what you saved. It needs a gateway VPC endpoint, because NAT gateway's $0.045 per GB data processing charge is larger than the cross-AZ charge it replaces. And BBR can deliver over ten times CUBIC here, because the path behaves like a satellite link.",
+            "Nothing about this is a product you should copy into production, and the FAQ is worth reading for the jokes alone. It is a way of seeing: every managed service has a free side door, and the billing model, not the protocol, is often the design constraint that decides the architecture."
+          ]
+        },
+        {
+          "title": "Rex turns the terminal session into a server object",
+          "source": "Superlogical",
+          "url": "https://www.superlogical.com/updates/rex-available-to-everyone",
+          "why": "Agent workflows need a process that survives your laptop, and this is the cleanest take on it yet.",
+          "body": [
+            "Rex is a terminal frontend on libghostty with a multiplexer backend, and the split is the point. Sessions run on a Rex server, not in a window. The macOS app ships its own server and can connect to others; there are servers for Linux, FreeBSD and Windows, reachable over SSH or Tailscale. Close the laptop, crash, reboot after an update, and the editor, REPL or agent is where you left it, resumable from an iPhone or iPad.",
+            "The part aimed at agents is the CLI. You can start a command in a named pane on any host, wait for it to finish, read its screen and scrollback, type into it, and stream events, which is a real API where most tools offer screen scraping. Programs can also announce whether they are working, waiting on you or done, and the UI groups panes on that basis so a blocked agent does not go unnoticed.",
+            "It is free, needs no account, self-hosts, and the company says there is no telemetry of any kind. Two months of public beta sent invitations to just under 140,000 people, with about 50 daily users before that. The Windows client is still alpha and a native Linux client is next year, so this is a macOS-first bet. But the model is right: a pty that lives on a machine and outlives the client is what long-running agent work has been missing."
+          ]
+        },
+        {
+          "title": "108 million 'not affected' claims, and almost none you can check",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.06042",
+          "why": "If your scanner trusts VEX, you have outsourced a security decision to an unreadable label.",
+          "body": [
+            "VEX documents are how suppliers tell your scanner that a product is not affected by a CVE. The authors mined the complete VEX repositories of Red Hat, SUSE and Ubuntu: 94,681 CVEs and over 108 million not-affected statements, with 69,938 CVEs shared across suppliers for comparison. Red Hat uses a single justification label for 99.6 percent of its claims, and an estimated 23 percent state a specific reason. SUSE gives none. Ubuntu has no per-CVE note for 67 percent of its CVEs.",
+            "Suppliers disagree in 9.2 to 28.9 percent of comparable cases, usually not-affected against fixed, mostly without explanation. The checkable claims largely hold: Ubuntu's archive contradicts 0.48 percent of its does-not-exist claims. But 99.4 percent of Red Hat's component-not-present claims name a package that Red Hat ships elsewhere on the same RHEL version, so a consumer cannot tell what the label refers to. Red Hat also withdrew 281,259 VEX files by deleting them, and most timestamps reflect bulk regeneration rather than anyone reassessing the vulnerability.",
+            "Your scanner consumes these automatically, which means the suppression of a finding is itself a claim you are trusting. The practical move is provenance: record which supplier and which justification suppressed each CVE, treat unexplained not-affected as unknown rather than safe, and do not let a deletion quietly remove history you might need to audit later."
+          ]
+        },
+        {
+          "title": "350 repositories, 4,036 edits, eleven review groups",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.06202",
+          "why": "It shows where multi-repo agent work actually costs money: coordination and review, not editing.",
+          "body": [
+            "Compose is a system for centralised code migrations. The user writes instructions, which become a contract recording the goal and constraints. Coding agents then make context-specific edits in each repository, and the system captures each repo's changes along with the evidence that they validate. The contribution is what happens next: it groups recurring edits, clusters related groups so a reviewer sees one instance of a repeated change instead of 350, and carries review feedback into later, explicitly authorised iterations.",
+            "The evaluation is unusually concrete. On ten historical open-source migrations, six met all core requirements in the first iteration and review feedback completed the other four. On a parser SDK migration across 350 repositories at Microsoft, 285 passed build and corpus regression checks in the first iteration and two more iterations finished the rest. The 4,036 edit occurrences collapsed into 11 edit groups.",
+            "That ratio is the lesson. If your migration plan is one pull request per repository, you have taken the one genuinely parallel part, the editing, and made the serial part, the review, 350 times more expensive. The unit of work is the review group. Any agent system that cannot cluster its own output is optimising the cheap half of the job."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "The seat becomes a meter, and the debt that comes due later.",
+      "articles": [
+        {
+          "title": "Atlassian's AI meters went live, and search stayed free",
+          "source": "Atlassian",
+          "url": "https://www.atlassian.com/blog/company-news/expanded-usage-based-pricing",
+          "why": "The line between what is included and what is metered is a product decision you can now read.",
+          "body": [
+            "On 3 December, Atlassian started enforcing allowances and billing on three new meters: Rovo credits for deep AI interactions, automation steps inside workflow rules, and AI agent resolutions where an agent closes a request without a human. The meters sit on top of the existing seat subscription. Allowances are pooled across the organisation, administrators get a usage dashboard with alerts before limits, and they can cap spending or pause extra usage instead of discovering the bill.",
+            "The pricing line is drawn deliberately. Inline summaries, rewrites and Rovo Search remain free; Rovo Chat, Confluence AI Slides, the Jira coding agent and Teamwork Graph queries consume credits, with overage at a cent per credit according to the published guides. Agent resolutions are effectively outcome pricing nested inside a seat contract, which is the hybrid shape most enterprise vendors are converging on. Atlassian also repeats its internal benchmark that Teamwork Graph context yields 44 percent better answers on 48 percent fewer tokens, which is both a justification for the meter and a reminder that context is where the margin is.",
+            "For anyone building internal tools on a platform like this, the seat is no longer a good proxy for cost. Model the meter, including the free tier's boundaries, and assume the shallow features stay free because they are the funnel and the deep ones do not."
+          ]
+        },
+        {
+          "title": "The debt AI writes is understanding, and it comes due at the worst time",
+          "source": "Noema",
+          "url": "https://www.noemamag.com/intellectual-debt-after-generative-ai",
+          "why": "Working alone, there is no team to absorb the part you never learned.",
+          "body": [
+            "Ward Cunningham's technical debt was never really about ugly code. It was about understanding owed: ship first, learn from users, and fold that learning back in. Jonathan Zittrain extended the metaphor to systems that work without anyone being able to explain why, and the essay argues that generative AI has made that kind of debt routine rather than exceptional, because the artifact no longer implies the understanding behind it.",
+            "The evidence it leans on is the MIT Media Lab study of 54 participants writing essays with and without ChatGPT: lower EEG connectivity, weaker recall of what they had produced, a weaker sense of ownership, and lower connectivity later when some of them wrote without the tool. The essay is careful about what that does and does not prove, and its prescription is institutional as much as personal: build the time to explain and test consequential claims, rather than assuming the tool's output carries its own justification.",
+            "For a one-person project the arithmetic is harsher. A team can absorb an unexplained subsystem because someone eventually reads it. Solo, the unexplained part is a trap you set for yourself in six months, and it will spring on the day something breaks and the model that wrote it is no longer in the conversation. Keeping a short written record of what you verified and what you took on faith is not bureaucracy; it is the only institutional memory you have."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Behaviour leaking through metadata, and a check that was one cronjob away.",
+      "articles": [
+        {
+          "title": "Titled chess players are identifiable from the clock alone, 34% of the time",
+          "source": "Andrew Healey",
+          "url": "https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings",
+          "why": "Behaviour leaks through metadata you never thought of as content.",
+          "body": [
+            "Healey asked a narrow question: given 20 games of 3-minute blitz, which of 1,490 titled players played them? The answer had to work on players the model had never seen, so this is identification, not classification. Each move became five numbers: think time, that time as a fraction of the three minutes, time remaining, move number, and whether it was an instant premove. A transformer then read the sequence, because three and a half seconds on a recapture means something different from three and a half seconds on a promotion.",
+            "Move timings alone identified unseen titled players 34.1 percent of the time, which is remarkable for a group that is hard to fingerprint by move choice. Tilt shows up in the clock even when the moves barely change, and the order of the timings carries signal, so shuffling them costs accuracy. Healey also found that hand-built features beat feeding raw offsets to the model, which is the same lesson as the rest of applied ML: making the relationship easy to learn matters more than giving the model room to discover it.",
+            "The uncomfortable generalisation is that any behavioural trace with a clock in it is a fingerprint. Agent traces, typing cadence, request timing, the pauses before a tool call: all of it is metadata you are probably logging without thinking of it as identity."
+          ]
+        },
+        {
+          "title": "The check that would have caught a CA's d=4 key was written and never shipped",
+          "source": "Hanno Böck",
+          "url": "https://blog.hboeck.de/archives/910-How-I-almost-found-the-eMudhra-d4-Private-Key.html",
+          "why": "The deferred cheap check is usually the incident, and this is the cleanest example of it.",
+          "body": [
+            "Eight of eMudhra's intermediate CA private keys turned out to be almost nothing. An ECDSA private key is just an integer called d, normally enormous; these were small enough to fit in a byte, and one was literally 4. Anyone holding the public certificate could work out the private key, which is a full compromise of a trusted issuer, and it happened because a modified key-generation script produced a second weak key pair and someone picked it from a list with similar labels.",
+            "Böck maintains badkeys, a tool for exactly this class of problem, and the story is about how close it came. In November 2025, Theo Buehler filed issue 38 proposing a check for elliptic curve keys with small private values. Böck agreed it was plausible, wrote a script generating keys for values up to 16, which meant one of the affected keys was already sitting on his laptop. But he wanted algorithmic detection with Pollard's Kangaroo rather than a blocklist, got pulled into a separate RSA finding, and never shipped either. A cronjob over the CCADB certificate database would have found the key a year early.",
+            "The lesson is not about hindsight. It is that a blocklist of stupid values is unglamorous and completely sufficient, and the elegant version is what delayed the dumb one. If a check is cheap, plausible and automatable, ship the crude version now and improve it after it is running."
+          ]
+        }
+      ]
+    }
+  ]
+}

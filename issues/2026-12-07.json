@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-07",
+  "headline": "Two years came off the crypto calendar, and the best proof of the week came with receipts",
+  "intro": "The same twenty-four hours produced a claim nobody can check and a result anybody can. Two labs said their unreleased models found weaknesses in the math under internet cryptography; Tencent published 416 reasoning traces for 65 open problems. Around them, the plumbing moved: signature formats, prompt caches, and the definition of a passing test.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "The two things that will still matter in a month.",
+      "articles": [
+        {
+          "title": "Tencent solved 65 open math problems and published all 416 traces, failures included",
+          "source": "Tencent Hunyuan",
+          "url": "https://hy.tencent.ai/research/hymath",
+          "why": "The traces, not the scores, are the part you can actually learn from.",
+          "body": [
+            "Tencent built HYM140: 140 problems posed in published papers with no known answer, drawn from geometry, analysis, algebra, number theory, combinatorics, graph theory and theory of computing. Unsolved problems make benchmark contamination impossible, which is the whole point. Hy4 solved 52 on its own; the HyProver multi-agent system added 13 more, for 65. One of them is a 1961 question from Hammer about how many X-rays are needed to determine a convex body. Hy4 answered it negatively, constructing two different convex bodies with identical directional X-ray data, on the eighth attempt after seven runs where it said it could not do it.",
+            "The reporting is more interesting than the count. Chinese models ran inside Claude Code, the GPT models inside Codex, grading was GPT-6 Astra plus human experts, and cost per problem is published alongside pass rates, with GPT-6.1 Sol leading at $1.55 a run. Tencent also measured honesty: of the answers Hy4 claimed were complete, 9.5 percent had errors or gaps, against 40 to 46 percent for DeepSeek V4.1 Flash, Qwen4-Max and GLM-5.4. Every raw chain of thought is on GitHub, successful and failed.",
+            "Yesterday's lead was a 177-page claimed disproof of a topology conjecture sitting in a repository of unchecked manuscripts. Today's is the same headline with an audit trail. The release format is the signal now: a lab that ships its failures is telling you something a lab that ships a PDF and a Lean pull request nobody ran is not."
+          ]
+        },
+        {
+          "title": "OpenAI and Anthropic say their unreleased models found weaknesses in internet cryptography",
+          "source": "OpenAI",
+          "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+          "why": "The migration you keep deferring just got a deadline you did not set.",
+          "body": [
+            "In a joint statement on December 5, the two labs said that separately, while testing unreleased models, their researchers found weaknesses in some of the cryptography that protects the internet. The flaws are in the underlying mathematics and have always existed. They are not an immediate threat to the public, do not affect NIST's post-quantum standards, and are unrelated to Anthropic's recent lattice papers.",
+            "The behaviour is the news. Both reported to the US government first and consulted on disclosure timing. Neither is publishing methods or discovery timelines. Access to the findings is restricted, security around the most capable models is tighter, and both are adding safeguards so their commercial and internal models cannot help develop new attacks on widely used cryptography. They also moved their own migrations from several years out to the first half of 2027, with critical systems sooner.",
+            "Read it as an admission that capability now outruns disclosure norms: the same class of model that finds a crack also shortens the runway for fixing it. For anyone with a server, the practical version is dull and urgent. Inventory where you still terminate RSA or ECDSA, including host keys, token signing, code signing and database TLS, because later is now a date someone else picked."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "What the measurements actually say, once you strip the marketing.",
+      "articles": [
+        {
+          "title": "Same model, twice the bill: the first systematic measurement of the harness tax",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.05657",
+          "why": "You are paying for tool definitions the model never calls.",
+          "body": [
+            "Eight models, three production harnesses (Claude Code, Codex, Pi), four benchmarks. The finding is clean: for a fixed model, the harness barely moves the success rate and moves the cost a lot. Claude Fable 5 on Terminal-Bench 4.0 costs 2.1 times as much in Claude Code as in Pi, with no statistically detectable difference in success. Pi ships four tools and sits on the cost-success Pareto frontier on every benchmark. Enabling subagents in Codex multiplies cost by three on Terminal-Bench 2.0 without improving success at all.",
+            "The mechanism is unglamorous. The harness re-sends a system prompt, tool definitions and accumulated context on every call, including definitions of tools the model never touches. Models also do fine outside their vendor's harness, often cheaper. So the harness is less a capability layer than a billing surface with a personality.",
+            "For anyone building an agent loop by hand, the metric to watch is tokens per solved task, not pass rate. And when a vendor tells you their harness unlocks the model, ask for the cost column. The paper's authors are careful that success rates rarely differ significantly across harnesses; the cases where they do come from system-level features like handling large images, not from orchestration cleverness."
+          ]
+        },
+        {
+          "title": "Fifteen agent-written programs passed every hidden test, and all fifteen were wrong",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.05893",
+          "why": "A green suite can certify code that cannot reach the right answer.",
+          "body": [
+            "The setup is seven exact search and optimization tasks, fifteen programs written by coding agents. Every program passed every hidden test and collected full verifier reward. Every one is incorrect on some valid input. The authors do not rely on the reference solution: they establish each error with a proof, an exhaustive oracle, or a simulator derived from the task statement.",
+            "The diagnosis is specific. Eight programs show a state defect, meaning a bad decision about which partial solutions to represent, update, merge or drop. In six, changing exactly that retention or transition decision restores a comparison value the authors established independently. Five more return the right answer when switched from an approximate fallback branch to their own exact branch, without the error being localized. Some hidden suites never reached the decision that was wrong; others reached it and did not expose a wrong answer.",
+            "This is the cleanest statement yet of what agent benchmarks are silently selecting for: programs that look correct on sampled inputs. If you grade agents by tests, you are measuring agreement with your sampler. The fix is not more tests but instrumented state: check what the program kept, not only what it printed."
+          ]
+        },
+        {
+          "title": "The bitter lesson arrives for agent memory",
+          "source": "Hatchery",
+          "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+          "why": "Your vector store is a guess about questions nobody has asked yet.",
+          "body": [
+            "Arjun Kumar's argument, with results: give an agent SQL and full-text search over its own immutable event log and it matches or beats purpose-built memory systems on all the major memory benchmarks, and it improves as the model gets smarter. Memory stores do the opposite. They plateau, because the ceiling is set by whoever wrote the summary.",
+            "The mechanism is where compression happens. Extract-and-embed systems compress at write time, guessing which future queries will matter, and throw away the rest. Searching raw events defers compression to query time, when you actually know the question. Kumar proposes a hierarchy borrowed from CPUs: a small materialised hot cache, an index of pointers, and a lossless log underneath. Anthropic's idle-time consolidation and Codex's summary files in a memories directory are hybrids that hedge in both directions.",
+            "The practical reading: memory is a retrieval-cost problem, not a schema problem. Store raw, index well, let the model search, and budget the tokens for that search instead of paying for an extractor that silently drops the detail you needed. If deleting your custom memory layer leaves eval scores unchanged, the paper implies you should delete it."
+          ]
+        },
+        {
+          "title": "Six vision tasks in 22 megabytes, running on the phone",
+          "source": "Cactus",
+          "url": "https://cactuscompute.com/blog/mirage",
+          "why": "A CV model small enough to be a default instead of a service call.",
+          "body": [
+            "Mirage is 51.3 million parameters, about 22 MB at two bits, and returns in one pass: a scene description, objects with boxes and attributes, a mask per object, OCR text with regions, spatial relations, and a decision from a label set you supply. It runs in 74 ms on a Galaxy S26 NPU and 107 ms on its CPU. Object names come from the language model, so they are not limited to a detector's class list. The text reader is Latin script only, which is exactly the kind of limitation that decides whether you can ship it.",
+            "The interesting design choice is the interface, not the size. The model emits a scene graph your app can traverse, and its structured output is useful to another model: feeding Mirage's JSON and reasoning trace into text-only Qwen3-0.6B raised its score on 256 VQAv2 questions from 9.3 to 31.3 out of 100, with no fine-tuning of either model.",
+            "For anyone with a CV background, that is the reusable trick: spend the parameters on perception and serialization, then let a tiny language model do the reasoning over a clean record. Perception as a structured feed beats perception as an answer."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Things you can act on in your own code this week.",
+      "articles": [
+        {
+          "title": "Gemini lets you change the system prompt mid-conversation without resetting the cache",
+          "source": "Google",
+          "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates",
+          "why": "Every long-running agent you build hits this cost cliff eventually.",
+          "body": [
+            "The preview in the Interactions API, announced December 3, lets you send a system_input step immediately before user_input on any turn, passing previous_interaction_id and keeping the top-level system_instruction identical. Because the new step is appended at the turn boundary, every token before it stays byte-identical and keeps hitting the prompt cache. You can also add and remove function tools mid-session, though MCP server tools are not covered yet.",
+            "Before this, changing policy or the tool list invalidated the cache and forced a full re-read of history, which is why people smuggled new rules in as user messages. That workaround is weaker by construction: user messages do not carry the same authority, and users can imitate them. A system_input step does carry that authority and takes precedence over user messages.",
+            "The security note at the end is the part to keep: your application should still authorize every function call on the backend, and untrusted content should never go into system_input. Moving instructions into a more privileged channel is useful precisely because that channel is trusted, which makes putting user-supplied text there a worse idea than before."
+          ]
+        },
+        {
+          "title": "Minisign 2 swaps Ed25519 for hash-based signatures and keeps the 32-byte key",
+          "source": "Frank Denis",
+          "url": "https://00f.net/2026/12/04/minisign2",
+          "why": "The signing tool under Zig releases just changed format.",
+          "body": [
+            "Minisign's first major format change since 2015, released December 4. Ed25519 is replaced by SLH-DSA, the NIST-standardised hash-based scheme formerly known as SPHINCS+. Denis's argument for it is conservative and easy to check: no known quantum algorithm breaks it faster than a classical algorithm breaks it, and it is likely to hold up against AI-assisted cryptanalysis too. It also keeps public keys at 32 bytes at the 128-bit level, which matters for a tool whose whole premise is that a key fits in a chat message.",
+            "The cost is size. Signatures go from a few hundred bytes to several kilobytes, and the new files use minisign2.key and .minisig2 so old and new can coexist. Denis says the update is incremental for existing implementations: if your language already has SLH-DSA, the change is small. The motivation is explicit: enterprise urgency after the NSA statement and the risk that AI tools accelerate attacks on elliptic curves.",
+            "If you verify release artifacts, Zig, DNSCrypt server lists and Wasmer packages are signed with this, so your tooling will soon see both formats. If you maintain a release pipeline, this is the cheapest place to start being post-quantum ready, because nothing downstream depends on signature length."
+          ]
+        },
+        {
+          "title": "Coverage says the line ran; mutation coverage says a bug there would be caught",
+          "source": "entropicthoughts.com",
+          "url": "https://entropicthoughts.com/killed-any-mutants-recently",
+          "why": "The cheapest way to find out your tests are decoration.",
+          "body": [
+            "The piece makes one argument well: statement and branch coverage tell you code was executed, not that a bug in it would fail your suite. Mutation testing injects small bugs into copies of your code, flips a comparison, deletes a call, changes a constant, runs the suite, and counts the mutants that survive. A survivor is a place where you inserted a known bug and nothing complained.",
+            "The worked example is Ward Cunningham's fifteen-line awk expense splitter, copied and given tests that reach 100 percent branch coverage. The copy is still wrong in production. Mutants expose exactly where the tests were exercising lines without checking behaviour. The author says every real codebase he has tried sits under roughly 40 percent mutation coverage, and argues that even one mutant a day is worth running, because before the first one you have no information about whether your suite detects anything.",
+            "This lands next to today's paper about agent-written programs that pass every hidden test. Both say the same thing from different directions: tests are a sample, and samples lie. A cheap start on an existing repo is to take your last twenty bug-fix commits, reverse each one, and see whether the suite fails."
+          ]
+        },
+        {
+          "title": "The checklist for interfaces a model wrote",
+          "source": "GitHub gist",
+          "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+          "why": "You ship Nuxt interfaces; half of them start as a model's first draft.",
+          "body": [
+            "The gist names the tells precisely enough to grep for them: monospace eyebrows stamped above headings, pulsing green status dots on things that are always on, indigo and violet gradients with aurora blobs, cards nested inside cards, emoji prefixes on every heading, and hype verbs like Elevate, Unleash and Supercharge. Then the one that actually costs you credibility, which it calls leakage: the interface explaining its own implementation, a hero reading 100 percent client-side WebAssembly processing because that was the instruction, not the value proposition.",
+            "It traces three causes: models converge on the statistical average of years of Tailwind and Dribbble pages; human raters reward output that looks high-effort at a glance; and instructions bleed from the prompt onto the canvas. The fixes are boring in the right way. Badges only for exceptional states. Spacing instead of borders. Copy that describes the user's task, not your stack.",
+            "It ends with a seven-row audit table covering motivation, eyebrows, telemetry, leakage, copy voice, containers and iconography. The sentence to keep: if a design choice only exists to announce that the creator knew how to make it, delete it. That rule survives whatever the next model does to the defaults."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "Who pays for the migration, and who sets the date.",
+      "articles": [
+        {
+          "title": "Cloudflare moves full post-quantum from 2029 to 2027",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/project-quantum-leap",
+          "why": "The largest TLS terminator just set an ecosystem deadline you inherit.",
+          "body": [
+            "Cloudflare is pulling its own full post-quantum migration forward by two years, from 2029 to 2027, after the joint NSA, CISA and ONCD statement and its own risk analysis. Seventy-three percent of browser connections to its network are already post-quantum encrypted, but those connections still prove identity with classical certificates, and that is the gap it is closing next, with a post-quantum certificate authority due early next year and Merkle Tree Certificates behind it.",
+            "The reasoning is worth stealing. Encryption protects what you send, so it had to come first, because traffic recorded today can be decrypted later. Authentication only proves who you are talking to, and breaking it in future does not expose conversations that already happened, so it could wait. That is the assumption AI-accelerated research just broke: replacing certificates across the internet takes years, so starting late is not an option.",
+            "The consequence for smaller operators is that a decade-long migration now has a vendor schedule attached. If your origin, your SSH access or your internal CA assumes RSA or P-384 and nobody has looked at it, you are not on your own timeline anymore. Post-quantum stays free on Cloudflare, which removes the budget excuse for the edge but not for your fleet."
+          ]
+        },
+        {
+          "title": "Opinion: the crypto migration is Y2K without the two things that made Y2K survivable",
+          "source": "The Register",
+          "url": "https://www.theregister.com/ai-and-ml/2026/12/03/upgrading-encryption-is-y2k-without-a-deadline-but-even-more-painful/5314456",
+          "why": "The hard part is not the math, it is the budget conversation.",
+          "body": [
+            "The column's framing is useful even if you skip the conclusion. Y2K came with years of lead time and one hard date, which made it fundable and finishable. This migration has neither: no cutover to rehearse for, no date on which the flaw becomes decisive, and no way to prove you found every place classical cryptography is hiding in a codebase, a firmware image or a smart card.",
+            "That asymmetry is the real risk. Security teams can only ask for money against a threat model, and boards in a soft economy will push back on a remediation programme with no deadline and no visible incident. The author, who ties this to AI producing both a flood of discovered flaws and now an urgent crypto upgrade, lands on AI regulation as the answer. You can take the diagnosis without the prescription.",
+            "Operationally the piece points at the only thing that is cheap right now: inventory. You cannot schedule a migration you have not scoped, and you cannot scope it by asking people whether their service uses elliptic curves. Certificate expiry, TLS config, key types in code and SSH key algorithms all answer that question mechanically, and answering it this week costs nothing but a script."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Off-topic in the useful direction.",
+      "articles": [
+        {
+          "title": "Project Gutenberg has been offline for three weeks because its host has not signed off",
+          "source": "The Register",
+          "url": "https://www.theregister.com/security/2026/12/04/project-gutenberg-stuck-offline-after-vandal-turns-book-pages-into-smut-link-farm/5314326",
+          "why": "Your uptime depends on people who do not answer to you.",
+          "body": [
+            "The incident started on the weekend of November 15, when someone used credentials belonging to the project's late chief executive to inject spam links into catalogue pages and site footers, and came back to re-vandalise pages after a first cleanup. Volunteers say the damage was repaired within three days, the database is intact, and the collection of more than eighty thousand books is safe. There was no ransomware, no deletion, no exfiltration.",
+            "The site is still down because the University of North Carolina's information security office, which hosts it, has not given the all-clear. Three weeks of downtime from an incident that was fixed in seventy-two hours. The recovery was the easy part; the governance was not.",
+            "For anyone running services on hardware they do not own outright, that is the lesson worth extracting. You can rebuild your container in an afternoon and still be dark for a month if a host, a registrar, a DNS provider or a university committee holds the switch. Write down who else can block you, and keep a copy of what you would need to run elsewhere. The Gutenberg volunteers had the backups. They just did not have the authority."
+          ]
+        },
+        {
+          "title": "A daily leaderboard for breaking elliptic curves",
+          "source": "ecdlp.live",
+          "url": "https://ecdlp.live/",
+          "why": "Someone turned the assumption under your TLS into a public stopwatch.",
+          "body": [
+            "The site is a speedrun and a canary in one. It lists curves from a 36-bit warm-up that runs in a browser at roughly 2^18 operations, through daily sprints at 52 and 64 bits, up to legacy stepping stones and then the production canaries: Ed25519 and secp256k1 at about 2^128 operations, P-384 at 2^192. The work figures assume Pollard's rho, the best known generic attack, so the table is a statement about how much computation the best public method needs.",
+            "The value is not that anyone expects P-256 to fall. It is that the record is public and dated. If someone finds a faster path, the leaderboard absorbs it as an entry rather than as a surprise in a disclosure call, and everyone can see which curve and by how much. There is an open-source Rust client if you want to run a curve yourself, and a browser warm-up if you just want to feel how small 2^18 is.",
+            "Reading it after two labs announce that their models found weaknesses in internet cryptography is a useful calibration. The math is not obviously getting weaker. What changed is who is looking for the cracks, how fast they can look, and how much of that work now happens before anyone agrees to talk about it."
+          ]
+        }
+      ]
+    }
+  ]
+}

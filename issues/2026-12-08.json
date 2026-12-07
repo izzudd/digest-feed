@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-08",
+  "headline": "Everything compiles, and almost nothing has been audited",
+  "intro": "Three things landed this week that share a shape: a proof nobody will put their name on, a lab admitting it can no longer read its own model's reasoning, and a breach whose victim still cannot say how many people it hit. Verification is the bottleneck now, not generation. The items below are mostly about what happens after the artifact exists.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "Two claims that are technically checkable and socially unresolved.",
+      "articles": [
+        {
+          "title": "An anonymous 4.5-million-line Lean proof landed at IAS, and the hard part starts now",
+          "source": "IAS / Bhatt & Kollár",
+          "url": "https://www.math.ias.edu/~bhatt/resolutions",
+          "why": "It is the first serious test of what happens when a proof arrives faster than the field can read it.",
+          "body": [
+            "On December 6, Bhargav Bhatt and János Kollár posted eight tarballs on an IAS page: roughly 4.5 million lines of Lean 4 claiming a proof of resolution of singularities and semistable reduction in positive and mixed characteristic. An anonymous sender provided it; both mathematicians say they made no mathematical contribution, and they published it so others can audit it. It compiled on their machine over several days.",
+            "That compile is real signal, and less signal than it sounds. Lean's kernel checks that each step follows from the last, but it does not check that the final statement is the theorem anyone wanted, that the definitions match the literature, or that no axioms were smuggled in. The accompanying PDFs were generated entirely by a language model reading the Lean source while it compiled, and Bhatt and Kollár explicitly do not vouch for them. Resolution in positive characteristic has been open since Hironaka's 1964 char-zero result, so the stakes are unusually high for something posted without a name attached.",
+            "For anyone who builds software, this is the test-suite problem in its purest form. A green build tells you the artifact is internally consistent. It says nothing about whether the specification is right, and the gap between those two things is where most of the work now lives. If this holds up, formal math gets a generation-speed problem; if it does not, we learn what an unaudited proof actually costs to check."
+          ]
+        },
+        {
+          "title": "Anthropic's interpretability team stops trying to map the whole model",
+          "source": "Transformer Circuits",
+          "url": "https://transformer-circuits.pub/2026/priorities-update/index.html",
+          "why": "If your safety or debugging story is 'read the reasoning trace', the trace is getting less informative on purpose.",
+          "body": [
+            "Anthropic published a priorities update for its interpretability team, and the headline is an admission: the long project of fully decomposing a model into understandable circuits has been deprioritised in favour of work with safety impact inside 6 to 18 months. The stated reason is monitorability. Claude Mythos 5.2 is much better than earlier models at solving problems without verbalising its reasoning, and Anthropic cites OpenAI reporting the same for GPT-6 Astra against GPT-5.6 Sol.",
+            "So the team is putting weight behind white-box monitoring: decoding activations directly rather than reading what the model says it is thinking. Natural language autoencoders, the Jacobian lens and the oracle lens now feed production monitoring pipelines, though Anthropic says these methods are not yet reliable enough to be a primary defence. Alongside that, it wants root-cause work on specific misaligned behaviours and a science of when character training generalises.",
+            "The engineering lesson is broader than alignment. Any observability that depends on the system narrating itself is a bet that the narration stays faithful, and capability gains push against that. Logs, traces and reasoning summaries are all self-reports. The durable signals are the ones you can measure from outside: what the process touched, what it sent, what changed on disk."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "articles": [
+        {
+          "title": "Fifty-six nine-hour workdays, and the best agent finishes seventy percent of them",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.04464",
+          "why": "It measures the part of agent work that demos skip: waiting on colleagues, re-prioritising, and not doing forbidden things.",
+          "body": [
+            "ORGWorld is a benchmark of 56 simulated companies. Each is a full nine-hour workday built on nine business systems, a company handbook and 15 simulated colleagues. The agent has routine operational duties plus a cross-department project whose subtasks only colleagues can complete, and events arrive during the day that force re-prioritisation. A day counts as solved only if every required responsibility is done and no prohibited action is taken.",
+            "Across 18 frontier models, Claude Fable 5.2 solves 69.6 percent of workdays and Gemini 4 Carbon 55.4 percent. Thirteen of the 18 models are below 20 percent. The scoring is programmatic, checking business outcomes, forbidden actions and temporal constraints, and the environments passed expert review and solvability checks first.",
+            "The number that matters is not the leader. It is the shape of the failure: agents that can write a good ticket or answer a support thread fall apart when the task requires knowing which obligation outranks which, and when progress depends on another person replying. If you are deploying agents into anything with a queue and a calendar, the supervision cost sits in those handoffs. Budget for a human who owns the day, not just a human who reviews the diff."
+          ]
+        },
+        {
+          "title": "Tencent's platform agent learns its skills from production, not from a clean eval set",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.04441",
+          "why": "The closest thing yet to a maintenance methodology for agent skills files, with six months of deployment numbers.",
+          "body": [
+            "SkillTide is the system Tencent uses to keep an internal ML-platform agent working as tools, resources and user requests change. The paper is refreshingly blunt about why the usual skill-optimisation setup fails in production: task cases are not clean, feedback is not labelled and directly actionable, and the evaluation set decays because it cannot be replayed against a moving platform.",
+            "Their answer has three parts. Evidence-based case construction recovers task boundaries from multi-turn sessions and judges completion from execution records rather than from what the user said. Governed skill evolution standardises skill structure and applies localised edits attributed to a specific cause, instead of rewriting the whole prompt. Continual evaluation replays read-only tasks against refreshed resources, simulates state-changing tasks from execution history, and checks for regressions against past behaviour.",
+            "Over six months and 1,277 monthly users across 30 teams, tasks with skill-related deficiencies fell from 15.29 percent to 3.05 percent. Tasks handled with no deficiency rose from 68.75 to 89.19 percent within six weeks. In a one-week comparison with ten engineers, mean repair effort dropped 89.8 percent. Treat your skill and prompt files as production artifacts with regression suites, not as text you improve by vibes."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "articles": [
+        {
+          "title": "TeamViewer shipped a CVSS 10.0 fix and withheld the details",
+          "source": "TeamViewer Trust Center",
+          "url": "https://www.teamviewer.com/en-us/resources/trust-center/security-bulletins/tv-2026-1017",
+          "why": "Remote-support clients are the highest-privilege software on any machine you administer, including your own box.",
+          "body": [
+            "TeamViewer issued advisory TV-2026-1017 for CVE-2026-125690, a vulnerability chain in TeamViewer Remote, Tensor and ONE clients that could let an unauthenticated attacker execute code over the network. CVSS is 10.0. The company says there is no indication it has been exploited, that fixed versions exist for all supported platforms, and that technical details are withheld temporarily to reduce exploitation risk. It came in through the bug bounty programme.",
+            "A 10.0 with no details is a specific kind of uncomfortable. You cannot judge your exposure, so the only rational move is to patch now and assume the pre-patch window was open. DEX, Frontline and Engage are listed as unaffected, which narrows it to the client software most people install to help someone else.",
+            "The structural point: remote-access tools combine screen capture, input injection, file transfer and often unattended access, all reachable from the network. That is a lateral-movement primitive wearing a support-tool costume. If any of your machines run one, update it, and check whether unattended access is actually enabled and whether it needs to be. The patch is the easy part."
+          ]
+        },
+        {
+          "title": "A UTF-8 validator in thirty lines of C, nine times faster than the minimal standard one",
+          "source": "orlp.net",
+          "url": "https://orlp.net/blog/utf8-dfa",
+          "why": "Text validation sits under JSON parsing, HTTP headers and database drivers, and this rewrites the state machine instead of throwing SIMD at it.",
+          "body": [
+            "Orson Peters published a UTF-8 validation automaton that keeps a deliberately non-minimal state machine and encodes transitions as a shift-DFA: look up a 32-bit word by input byte, shift it by the current state, mask. Thirteen states fit because the transition targets are packed into overlapping bit fields, found by a Z3 solver in about fifteen minutes, shrinking the table from 2 KiB to 1 KiB.",
+            "Two design choices do the real work. States that have consumed different numbers of bytes of a partial codepoint are not merged, so on error the state itself tells you how far to back up and where to insert a replacement character. And a SYNC state that absorbs continuation bytes lets two interleaved DFAs run over overlapping chunks, offset by four bytes, so the second can resynchronise on the first one's validated overlap.",
+            "On his M5 it runs about nine times faster than Björn Höhrmann's minimal validator on Chinese text, and roughly 2.5 times slower than simdutf, from about thirty lines of scalar code. The interesting part is not the constant factor. It is that the performance came from choosing a representation the CPU can pipeline, with a SAT solver doing the tedious encoding. That trick generalises well beyond text."
+          ]
+        },
+        {
+          "title": "The tells that give away an LLM-designed interface",
+          "source": "GitHub Gist",
+          "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+          "why": "You ship client sites and your own portfolio; these are the exact defaults to strip before anyone sees them.",
+          "body": [
+            "Taylor Finley catalogued the visual equivalent of 'it's worth noting': monospace uppercase eyebrows above every heading, pulsing green status dots on pages that are always on, indigo-to-violet gradients with blurred aurora blobs, cards with a coloured tab notched into the top edge, cards nested inside cards, emoji prefixes on every label, and copy that reads like an insecure startup landing page.",
+            "His diagnosis is more useful than the list. Models converge on the statistical mean of a decade of Tailwind templates and Dribbble shots, and RLHF rewards output that looks high-effort at a glance. The context leak is the funniest failure mode: tell the model to process files client-side and it will print 'All files processed locally in your browser' on an internal admin page, because it cannot separate instructions from user-facing copy.",
+            "The gist is written to be pasted into an agent as an audit pass, and Simon Willison reports it caught something in his own project. Worth keeping as a checklist file in any repo where a model touches the frontend. The single rule underneath it: every visual element should communicate state, hierarchy or an action. If it does none of those, cut it."
+          ]
+        },
+        {
+          "title": "Datasette now hosts sandboxed HTML and JS apps over your own SQLite",
+          "source": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
+          "why": "The right shape for agent-written dashboards: a capability-scoped query surface instead of a new service and a database password.",
+          "body": [
+            "Datasette Apps are HTML and JavaScript applications that live inside Datasette, running in a sandbox that gives them controlled access to run queries against attached databases. Simon's demo builds a custom dashboard over iNaturalist pelican sighting data, with the app served by Datasette itself rather than deployed anywhere.",
+            "The design is the interesting part. Instead of handing a generated frontend a connection string and hoping, you hand it a narrow query capability and a host that already knows how to page, filter and export. That is the same containment idea as a Workers binding or a Postgres role with one table granted: give the artifact the smallest interface that still does the job.",
+            "This matters more as models write more of the UI layer. The failure mode of agent-built internal tools is rarely a bad component; it is an app with too much access, shipped because provisioning was easier than scoping. A single-file app over a read-only view is a much better default, and it runs fine on a homelab box."
+          ]
+        },
+        {
+          "title": "Varlock joins Cloudflare, and the .env file gets a schema",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/varlock-joins-cloudflare",
+          "why": "You run everything from .env files on one box; this is the first credible attempt to make that legible to both humans and agents.",
+          "body": [
+            "Varlock, an open-source toolkit for environment variables and secrets, is joining Cloudflare. It stays MIT and vendor-neutral. The core idea: replace the stale .env.example with a .env.schema file committed to Git, using JSDoc-style decorators to declare which variables exist, which are required, what type they are, and which are sensitive. Values load declaratively from a vault or an encrypted file instead of being pasted around.",
+            "Cloudflare is explicit that coding agents are the trigger. Agents read configuration, suggest commands and sometimes write code that touches secrets, and a plaintext .env gives them no way to know what is sensitive. A schema gives them a map with the values redacted, which is a much better interface than a file full of live keys.",
+            "The hosted product they would have built is being folded into Cloudflare Secrets Store, and they want .env.schema to become an open standard beyond Varlock. Whether that happens is open. The useful move now is small: write down your variables in one place, mark the sensitive ones, and stop letting .env.example rot."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "articles": [
+        {
+          "title": "274 million addresses, and DoorDash still has not said how many people it hit",
+          "source": "Have I Been Pwned",
+          "url": "https://haveibeenpwned.com/Breach/DoorDash2026",
+          "why": "Contact data is the asset attackers actually want, and 'AI-powered attack' is now a disclosure category.",
+          "body": [
+            "DoorDash disclosed on December 3 that unauthorized actors used AI tools to reach user data, with activity it believes ran from October 22 to November 25. On December 7, Have I Been Pwned added 273.9 million unique email addresses allegedly from the breach, after a group calling itself The Cabal published a 6.9 million row sample and claimed a larger corpus. DoorDash says it shut the access down and directly notified affected users; it has not published an affected-user count.",
+            "What was taken is mostly contact data: names, emails, phone numbers, delivery and drop-off addresses, plus some Dasher work details. No passwords, payment cards or bank details. That sounds mild and is not, because accurate name plus address plus phone is the input to phishing that clears a support agent's identity check.",
+            "Two things are worth taking from this. First, disclosure counts are becoming unreliable at exactly the scale where they matter; the number arrived from a breach-notification service, not the company. Second, every product that stores a delivery address is accumulating a liability that has nothing to do with its actual value. Minimise, expire, and separate what you need to ship an order from what you keep because storage is cheap."
+          ]
+        },
+        {
+          "title": "The going rate for a developer's judgment is 150 to 250 dollars an hour, paid by the data companies",
+          "source": "The Pragmatic Engineer",
+          "url": "https://newsletter.pragmaticengineer.com/p/the-pulse-new-gig-offers-devs-150",
+          "why": "It is the clearest price signal yet on which half of the job is commoditising and which half is not.",
+          "body": [
+            "Gergely Orosz reports that developers with visible open-source work are being recruited by Mercor, G2i, Turing and micro1 to review AI code output at 150 to 250 dollars an hour, remote. He interviewed four people who took the work. The selection signal is public contribution, not years of service, and the job is judgment: is this patch correct, is this reasoning sound, would this pass review.",
+            "The same issue notes JetBrains looking to cut staff weeks after Satya Nadella told him IDEs have faded out, and a developer whose entire Google account was banned after he signed up to try Antigravity, which Google's CEO later called a false positive. Also: Revolut moving off Anthropic's models to GLM-5.3.",
+            "Read together, the market is splitting into producing code, which is getting cheap, and certifying it, which is getting expensive. That is a decent map for a student with shipped projects: your public work is the credential, and review skill is the billable one. The caveat is real, though. These are contract gigs that generate training signal for the systems that will do the task next, so treat them as income and calibration, not a career."
+          ]
+        },
+        {
+          "title": "If software is free, the moat was never the code",
+          "source": "matduggan.com",
+          "url": "https://matduggan.com/so-all-software-is-free-as-in-money-now/",
+          "why": "A grounded answer to 'why pay for software' that does not depend on AI being overhyped or underhyped.",
+          "body": [
+            "Mat Duggan starts from a text message he did not believe: someone rebuilt the Adobe suite with AI and it is free. He then spends the piece on why Adobe was unassailable for twenty years, from font licensing and Pantone arguments to the enterprise sales motion, and why that turned out to be thinner than it looked. The line he keeps returning to is a developer telling Ars Technica, 'I one-shotted Photoshop.'",
+            "His argument is that the moat moved three times: price and shelf space, then file formats and enterprise contracts, and now only muscle memory and trust. An LLM can clone features. It cannot clean-room fifteen years of 'this tool will not lose my work'. And incumbents keep spending that trust on dark patterns, which is why the clones get a hearing at all.",
+            "The practical version for a solo developer is not 'build a Photoshop clone'. It is that the sellable thing is proximity, maintenance and the promise that you will still answer in March. Features are the part that got cheap. If your pitch is a feature list, you are competing with a model that generates feature lists by the paragraph."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "articles": [
+        {
+          "title": "Three kilometres, no internet, two ESP32s and a LoRa module",
+          "source": "Jakob Maier",
+          "url": "https://www.jakobmaier.at/posts/off-grid-lora-in-the-alps",
+          "why": "The unglamorous, correct answer to 'how do I get telemetry out of a place with no network'.",
+          "body": [
+            "Jakob Maier's family owns a hut in the Austrian Alps with no internet and solar power only. He wants temperature, solar output and battery status on a dashboard. His parents' house is about three kilometres away in a straight line, and a Python script against a digital elevation model confirmed actual line of sight before he bought anything.",
+            "The hardware is deliberately boring: an EBYTE E32 868 MHz module, an ESP32-C3 Super Mini and a small OLED at each end. The plan is ESP-NOW from sensor nodes at the hut into a local ESP32, LoRa across the valley, then Wi-Fi at the house into an MQTT broker for the dashboard. Both nodes worked indoors near windows on the first ping test, through cloud, without moving the antennas outside.",
+            "The five-minute ping cadence is the tell that this is a duty-cycle-limited link, not a substitute for Wi-Fi: small payloads, long sleeps, tolerate loss. That constraint is the design. Most home telemetry does not need a stream, and choosing the radio that forces you to admit it produces a system that runs for months on a battery instead of days."
+          ]
+        },
+        {
+          "title": "A React component library that rebuilds Final Fantasy VII's menus, sounds included",
+          "source": "GitHub",
+          "url": "https://github.com/bruceblay/materia-ui",
+          "why": "A fixed visual language is a better design teacher than a blank Tailwind canvas, which is exactly the problem LLM-generated UI has.",
+          "body": [
+            "materia-ui is an unofficial, MIT-licensed component library that reproduces the 1997 PlayStation menu system: 45 shadcn-style components for React 19, six of the classic window colour themes, accessible keyboard interactions, and the menu sound effects bundled as Web Audio. There is a separate framework-free CSS package with the tokens, fonts and sprites, so you can take the look without the React dependency.",
+            "What makes it more than a novelty is the constraint. The FFVII window is a fixed grid with beveled borders, one cursor, a handful of type sizes and a strict colour budget. Every element has to justify itself inside that box, which is the opposite of the model default of adding a gradient, a badge and an eyebrow until the page feels designed.",
+            "As a reference it is genuinely useful: read the CSS for how the bevels and focus states are built, then steal the discipline rather than the skin. If you are tired of every generated interface looking like the same indigo dashboard, studying a system with hard limits is a faster cure than another prompt."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-09",
+  "headline": "The artifact is verified; the hands behind it are not",
+  "intro": "Four of today's items are the same problem wearing different clothes: the mechanisms we used to prove something was trustworthy are thinning out at once. A signature no longer implies the signer, a database can no longer claim its code was written by people, and a pull request no longer implies a person. The rest of the issue is what people are building in the gap, from agent-made inference engines to firmware for a five-dollar WiFi chip.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "Two supply-chain stories: one about keys, one about hands.",
+      "articles": [
+        {
+          "title": "HashiCorp's release-signing keys walked out through its own CI",
+          "source": "HashiCorp",
+          "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844",
+          "why": "You run Terraform providers, and possibly Vault; after this, a signature on the next release proves less than you assume.",
+          "body": [
+            "On December 5, two HashiCorp GitHub bot accounts pushed branches to twelve repositories, including Vault, Packer and the AWS, Google and Azure Terraform providers. The branches carried GitHub Actions workflows and Go test files whose apparent job was to dump CI secrets. Aikido, which published its analysis on December 7, traced credentials leaving the pipelines of at least six projects. HashiCorp confirmed the activity the same day in bulletin HCSEC-2026-64 and restricted new releases while it rotates credentials.",
+            "What appears to have left is the material that makes a release trustworthy: production release-signing keys, credentials for Signore, the signing service, artifact repository and Terraform Registry tokens, plus a Vercel token for the developer site. Some secrets were printed into logs that were publicly readable. So far no malicious code has been found in any release, default branch or production deploy, and logins to the internal CI Vault failed.",
+            "The uncomfortable part is the shape of the risk. Lock files still pin what you already run, and those checksums still hold. But a signature only attests that a key signed a thing. If that key is in someone else's hands, the next release can be perfectly valid and malicious. Pin versions released before December 5, pause automatic upgrades, and treat \"a new version appeared\" as a claim to check against tags, changelogs and an announcement rather than as proof."
+          ]
+        },
+        {
+          "title": "SQLite 3.54.1 will be the last release written entirely by humans",
+          "source": "HackerNoon",
+          "url": "https://hackernoon.com/the-last-human-release-of-sqlite",
+          "why": "The most-deployed database in the world just showed what happens when the bug reports arrive faster than three people can read them.",
+          "body": [
+            "D. Richard Hipp, in an interview published this week, says SQLite 3.54.1 is the last public release that was 100 percent human written. Since the middle of October his inbox has gone from three or four reports a day to ten, twenty, occasionally forty, and most are not written by people. They are agents probing the code, often finding things a human would never hit and often misreading the documentation. Every one still has to be triaged by a team of six committers, three of them active.",
+            "What lets them hold the line is a decision made two decades ago: 100 percent MC/DC coverage, 156,000 lines of C behind roughly 92 million lines of test code and scripts, and a full-coverage regression run in about thirty seconds. That is the whole argument for craft as an economic asset. You cannot absorb twenty reports a day with careful review. You can absorb them if verifying a fix is nearly free.",
+            "They now hand the reports to agents, tightly supervised: a typical patch is one or two lines of code with thirty or forty lines of new tests, and letting the agents run open-loop produced, in Hipp's words, a ball of mud. He does not trust them, so they run on throwaway cloud VMs holding no passwords or customer data. He also says something with no legal precedent behind it, that they are operating on the assumption that agentic code is public domain. And the standard he holds the output to is stranger than any licence: you should not be able to tell which lines are his."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "An engine built by agents, an open speech model that undercuts the API, and a taxonomy for routing.",
+      "articles": [
+        {
+          "title": "Agents built model-specific serving engines that beat vLLM at every point on the frontier",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.02898",
+          "why": "The first solid evidence that general-purpose is a cost you pay for human scarcity, not a law of systems design.",
+          "body": [
+            "A paper posted December 1 describes a factory in which coding agents build a serving engine from scratch for one model, one GPU and one workload. Every serving step is an explicit graph of kernels compiled from source, so the agent decides what to fuse, what to overlap and how to lay out memory. Across six open-weight models up to 2.8 trillion parameters on NVIDIA GB300, the resulting engines beat the best published vLLM, SGLang and TensorRT-LLM numbers along the whole Pareto frontier: up to 16 times the throughput per GPU at equal per-user latency, and 1.7 times faster for a single user.",
+            "The detail worth sitting with is the A100 result. For DeepSeek-V4.1-Flash on the older card, agents built an engine in three days that reached 1.72 times the throughput per GPU of the best published vLLM figure on a newer H100. That is not a better kernel. It is a willingness to specialize at a granularity no team could justify staffing.",
+            "Read it as an argument about abstraction layers. vLLM's modularity exists because expert hours were the scarce input, so each component had to serve many models and many use cases. If the scarce input becomes verification instead, the optimal shape is a pile of made-to-order engines you can regenerate. One paper, no independent replication yet, but it is the cleanest statement so far of where the economics point."
+          ]
+        },
+        {
+          "title": "An open 2B speech model that beats Whisper large-v3 by 3.4 points",
+          "source": "Cohere",
+          "url": "https://cohere.com/blog/transcribe-2",
+          "why": "Subtitle and transcript pipelines you were paying per minute for now fit on a box you already own.",
+          "body": [
+            "Cohere released Transcribe 2 and a 450M Nano variant under Apache 2.0, as weights you can run locally. Transcribe 2 is a 2B conformer encoder-decoder with a grouped-query decoder, trained from scratch on 14 languages. It scores 4.39 percent word error rate across the seven public English datasets on the Hugging Face Open ASR leaderboard, 1.87 points better than the previous Cohere model and 3.45 points better than Whisper large-v3. On six European languages it lands at 2.55 percent, just behind ElevenLabs' hosted Scribe v3 at 2.45.",
+            "The interesting part is what ships alongside the accuracy number: word-level timestamps, automatic language detection, and a switch between verbatim and cleaned transcripts. Timestamps are what make a transcript usable for subtitles or for aligning text to video, and they have historically been the reason people kept paying an API instead of running a local model.",
+            "For a solo developer this moves a build-versus-buy line. The 450M Nano beats several commercial APIs on English while fitting beside whatever else is already on the machine. If you have a transcription feature, the honest question is no longer whether a hosted API is more accurate, but how much of your pipeline was designed around per-minute pricing."
+          ]
+        },
+        {
+          "title": "Three kinds of cheap model routing, and why benchmarks make them look the same",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.07500",
+          "why": "If you route requests to save money, you are probably optimizing an objective you never wrote down.",
+          "body": [
+            "Cost-aware LLM routing usually means sending easy queries to the cheap model. This paper argues that phrase hides three different economic problems. Marginal-cost routing weighs extra quality against extra spend. Individual-cost routing maximizes quality inside a per-request or per-user budget. Aggregate-cost routing spends one shared budget across a stream of queries to maximize overall quality. They share vocabulary, get evaluated on the same quality-cost curves, and are not the same problem.",
+            "The authors build one evaluation frame using financial cost and estimated energy, then run eight routing methods through it. Methods with near-identical frontier curves diverge once you ask which specific objective they meet. They also show that a router's prediction error, the part everyone treats as an implementation detail, changes which of the three problems a given method actually solves.",
+            "The practical reading: write down your budget semantics before you shop for a router. A per-user cap, a monthly bill and a latency target select different methods, and a router tuned on average quality per dollar can look excellent while quietly breaking the constraint you cared about. It is a taxonomy paper rather than a result, but taxonomy is what stops you benchmarking the wrong thing for a quarter."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "A kernel fast path that skipped a check, a moderation tool that stops at the organization boundary, and a network full of rented exits.",
+      "articles": [
+        {
+          "title": "A shortcut in the kernel's port check let any user take over a listening port",
+          "source": "agus.red",
+          "url": "https://agus.red/writeups/tcp-port-hijack/",
+          "why": "Every kernel from 4.11 to 7.4-rc3 is affected, and a Debian 13 host sits squarely in that range unless it was patched last week.",
+          "body": [
+            "CVE-2026-143532 is a port-hijack bug that has been in Linux since 4.11 in 2017. Binding a socket normally means comparing it against every socket already on that port. When a service opens thousands of reuseport listeners that scan gets slow, so the kernel caches one socket that already passed the check in the bind bucket's fast fields, and a later reuseport bind from the same user that resembles it skips the scan entirely. Resemblance meant matching addresses and nothing else.",
+            "It ignored the two options that decide whether two sockets actually conflict. The bound interface was never recorded, and IPv6-only mode was recorded but never compared. So: bind an IPv6-only reuseport socket on the wildcard IPv6 address, which shares no address with a victim on 0.0.0.0 and passes the check; then bind a dual-stack reuseport socket on the same port, which does conflict but matches the cached socket and is admitted unchecked. Bind one per interface and per CPU, and the kernel's own tie-breaking hands the victim's new connections to the attacker.",
+            "The victim is never told. It keeps running; its clients simply start talking to someone else. Fixed in 7.4-rc4 and in 6.1.194, 6.6.164, 6.12.121, 6.18.67 and 7.3.8, all released December 6. CVSS 7.8, with no general mitigation short of updating. The exposed shape is a service listening on 0.0.0.0 with no IPv6 listener alongside it."
+          ]
+        },
+        {
+          "title": "A ban on GitHub stops at the organization boundary, and spam no longer does",
+          "source": "blog.yossarian.net",
+          "url": "https://blog.yossarian.net/2026/12/07/github-needs-collective-moderation-primitives",
+          "why": "Your small repos are now a target for LLM-farmed pull requests, and the platform's tools assume spam is one account's problem.",
+          "body": [
+            "William Woodruff writes about what his pull request queue looks like now: a stream of contributions where the only human involved is relaying a model's output. The contributions are not obviously bad. If a person had written them he would help finish them. But iterating with someone playing telephone through an LLM costs more than doing the work locally, so the net effect is intermediation that adds nothing.",
+            "The platform problem is scope. Blocking an account applies to one user or one organization. Ban a spammer on a personal repo and they reopen the same pull request on the next organization you maintain in, where you may not even have moderation rights. So maintainers rebuild the same defenses per project: vouch, Mitchell Hashimoto's contributor allowlist, is the best-known example, and several projects have bespoke versions of the same idea.",
+            "His proposal is unglamorous and right. GitHub already has moderation records, blocking APIs and a forge built for collaboration, so let maintainers publish a blocklist as a repository and subscribe to other maintainers' lists. He names the failure modes too, including the way a blocklist's purpose drifts into a list of people the maintainers dislike, and the collateral damage: for a newcomer, bad-but-learning now reads as spam, because the learning part has been outsourced."
+          ]
+        },
+        {
+          "title": "Residential proxy exits turned up on 80 percent of one research network's campuses",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.07426",
+          "why": "The network your university lab sits on is probably already relaying someone else's scraping traffic, and the fix is a flow list, not a policy.",
+          "body": [
+            "Residential proxy providers relay traffic through ordinary devices. Earlier work looked at their customers, or at the exits themselves. This paper looks at the backhaul, the servers that exits connect to. The authors reverse-engineered the exit software of 17 providers, worked out how backhaul gets assigned, then impersonated clients to enumerate it. Over eight months they collected 3,900 unique backhaul addresses and built a rolling, per-provider list you can match against network flow data.",
+            "Applied to one large national research and education network, the list found exits at roughly 80 percent of connected institutional customers. The traffic followed weekly and term-time rhythms, which points at personal devices on campus rather than servers in a rack.",
+            "Then they notified the institutions. Of 72 contacted, 47 replied, and the replies undercut the vendors' central claim: a user-installed exit does not imply a knowing user. Some arrived bundled with third-party software, some spread through synchronized browser profiles. That matters outside campus networks. If you run anything that treats a source address as a signal about who is asking, this is a reminder that addresses are rented, sometimes without the renter's knowledge."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "A shutdown date, users who build their own tools, and a curve that outlived its paperwork.",
+      "articles": [
+        {
+          "title": "Six model IDs stop accepting requests on Friday",
+          "source": "OpenAI",
+          "url": "https://platform.openai.com/docs/deprecations",
+          "why": "Anything you deployed that still names gpt-5 or o3 starts returning errors on December 11, and two of the migrations are not a string swap.",
+          "body": [
+            "The deprecations table is unambiguous: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro, plus their dated snapshots, shut down on December 11. Notice went out on June 11, exactly the six months the policy promises for generally available models, so nothing here should surprise anyone who reads the page.",
+            "What catches people is the shape of the replacement. The mini and nano variants map to new model strings. But gpt-5-pro and o3-pro map to a reasoning mode on a different endpoint: you move to the Responses API and set the reasoning mode to pro. That is an integration change, not a find-and-replace, and it changes tool-calling behaviour along the way. The image models already retired on December 1, and gpt-4o, gpt-4.1 and their mini variants go on January 14.",
+            "The general lesson is about names. Aliases move under you, snapshots die on schedule, and the surface around a model can change while its name stays. If a product depends on a model, that dependency deserves what any other gets: a pinned version, a test that runs against the replacement, and a line in the repository saying when it dies. Six months is enough time if you spend it. A week is not."
+          ]
+        },
+        {
+          "title": "The reef ecologists are building their own software now",
+          "source": "fig.blue",
+          "url": "https://fig.blue/posts/they-are-vibecoding-in-the-field/",
+          "why": "Your next competitor is not another developer, it is your user with a laptop and an afternoon.",
+          "body": [
+            "A field report from Reef Futures, a conference of coral restoration people, many of whom work without support staff and some of whom are self-funded volunteers. There, people who have never written a line of code are building custom annotation systems for tracking coral health, fundraising and merchandising sites, and integrations that let them run a freshly published disease-classification model over that morning's GoPro footage.",
+            "The author's two conclusions are the useful part. First, go to your users and make sure you are building the right thing, because otherwise they will ask an agent for something good enough. Second, being the system of record with a clean API matters more than the interface, because everyone can now build an interface and every interface needs data. Agents will steer people toward whichever API is cheap and easy to call, and the user will never say the word API.",
+            "It is the same shift seen from the other end: users stop waiting for software and start commissioning it for an audience of one. For anyone selling to small teams, the defensible position gets narrower and more concrete, which is the data, the integrations and the willingness to be in the room where the problem is described. The interface was never the moat, but it used to be the introduction."
+          ]
+        },
+        {
+          "title": "P-256, 1997 to 2026, and the birth certificate nobody could read for 29 years",
+          "source": "int08h",
+          "url": "https://www.int08h.com/post/p-256-obituary/",
+          "why": "The curve in your passkeys and your secure enclave is being retired by hardware you cannot patch.",
+          "body": [
+            "An obituary, written straight-faced, for the elliptic curve that authenticated a large share of the world's TLS handshakes and passkeys. It announces a death, declines to give the cause, and asks for privacy and, when convenient, a preprint. The joke carries a real argument. P-256 was published by NIST in FIPS 186-2 with parameters derived from a seed, and for 29 years nobody could say where that seed came from, which is exactly the condition that made people distrust it after Dual_EC_DRBG.",
+            "The riddle was solved this autumn. A team at Anthropic showed the seeds were output of drand48 seeded with a timestamp, and claimed Filippo Valsorda's three-year bounty, donating the prize to ISRG. The obituary's other real content is about succession: OpenSSH has moved its default from Ed25519 to P-384, the sibling the NSA preferred all along, and the post-quantum migration now runs on a schedule measured in years.",
+            "The line worth keeping is about the survivors: billions of private keys in hardware that cannot be changed. Secure enclaves, FIDO keys, eSIMs, DNSSEC zones. That is the actual constraint on any cryptographic migration, and it is the same constraint everywhere a fixed root of trust ships. You can rotate a certificate. You cannot rotate a chip in a phone that has already been sold."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Ownership, and the last closed layer.",
+      "articles": [
+        {
+          "title": "An API between two clouds is not interoperability, it is permission",
+          "source": "interoperable.md",
+          "url": "https://interoperable.md",
+          "why": "Your vault and your homelab are already the argument; the letter is a clean way to state it to a client.",
+          "body": [
+            "A short open letter, co-signed by people who build file-based tools, making one distinction sharply. If your data lives on someone else's servers and two products talk over an API, you have permissioned access, not interoperability. The vendor decides which tools may read your work, can change the terms, and can end the integration. Moving your own data requires asking.",
+            "The alternative is boring on purpose: plain text, Markdown, JSON, CSV, SQLite, in a folder you control. Any editor or agent can read that offline, without a login or a key, in ten years, on a device that no longer receives updates.",
+            "It is easy to dismiss as a preference until you notice how often integrations are the thing withdrawn in a pricing change. If you build products, the practical version is to treat export as a feature with a spec rather than a compliance checkbox, and to make sure the exported form is the one your own tooling uses internally. An export that exists only to satisfy a customer will rot, and then the lock-in is accidental rather than strategic."
+          ]
+        },
+        {
+          "title": "An open firmware for a five-dollar WiFi chip, with a compiler you bootstrap yourself",
+          "source": "GitHub",
+          "url": "https://github.com/matu6968/open-mt7601u-fw",
+          "why": "Firmware is the last layer of your network stack you cannot read, and this shows what replacing one actually costs.",
+          "body": [
+            "The MT7601U is a cheap USB 802.11n adapter that has been in Linux's tree for a decade, driven by an in-kernel driver with a closed blob for the radio. This project is a from-scratch replacement firmware. It handles device startup, USB and DMA, eFuse reads and calibration, while Linux keeps association, key installation, channel selection and rate control.",
+            "The build is the interesting part. The chip is an NDS32 core, so the toolchain bootstraps GCC 16 and binutils 2.47 for nds32be-elf from local source trees and downloads nothing. The quiet image is 32,808 bytes with link-time optimisation, down from 52,968 in the previous layout, because the linker script packs the instruction memory contiguously and never uploads zero-initialised state. Builds are reproducible through a source-date variable, and the check target exercises the command dispatcher, key-table redaction and both log formats.",
+            "It does station mode only, and the WEP and TKIP paths are written but not validated end to end. The point still stands beyond one dongle. The blob was the only part of that adapter nobody could audit or rebuild, and the replacement is a Makefile, a linker script and some C. The same shape applies to every device on your shelf with a binary in the firmware directory."
+          ]
+        }
+      ]
+    }
+  ]
+}

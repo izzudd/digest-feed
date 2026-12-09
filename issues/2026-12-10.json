@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-10",
+  "headline": "Generation got cheap; checking did not, so the checking is now the product",
+  "intro": "Three of today's items are the same item in different clothes: a Lean archive claiming the abc conjecture with the proofs withheld, an agent population that now sends four fifths of all tokens, and a Google tool that verifies unsafe Rust by shrinking the part you have to trust. Producing claims became cheap and confirming them did not, which moves the interesting engineering to the confirming side. Also here: 16,000 pods a second, a 1617 log table running as microcode, and Kodak selling permanence again.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "The week's biggest claim, and the year's usage numbers behind it.",
+      "articles": [
+        {
+          "title": "Alpöge says Claude helped him settle abc and Vojta; only the statements are public",
+          "source": "alphaXiv",
+          "url": "https://alphaxiv.org/abs/2612.abc-vojta-announced-results",
+          "why": "Last month's big math claim shipped a compiled proof. This one ships a to-do list, and that difference is the story.",
+          "body": [
+            "Levent Alpöge, the Anthropic mathematician who announced a Riemann hypothesis proof with Claude on 20 November, posted on 7 December that he and an unnamed colleague had obtained abc over number fields, Vojta and Bombieri-Lang, effective Roth and Mordell, effective Zilber-Pink, and corollaries reaching as far as Skolem decidability. He credits working heavily with Claude, and says the search was for one right definition, after which everything was ready.",
+            "What is public is 41 Lean files holding theorem statements with sorry placeholders where the proofs belong. That is not a formality: sorry is exactly how Lean marks an unproved claim, so the archive proves he knows precisely which theorem he is asserting and nothing more. The definition and the argument stay private until, he says, soon.",
+            "In November the proof arrived first and volunteers had to write their own comparator before anyone could check what had been proved. Statements-first is the better order, because a proof cannot quietly prove a different theorem than the one published. But it also means a field spends its first week pricing a claim with no evidence attached. The habit worth stealing: publish the statement you intend to prove before you prove it. It turns a rumour into a contract."
+          ]
+        },
+        {
+          "title": "Agents send 79 percent of the tokens, and open weights carry most of them",
+          "source": "OpenRouter",
+          "url": "https://openrouter.ai/state-of-ai/2026",
+          "why": "Your inference bill is being set by machines re-reading their own work, not by people typing questions.",
+          "body": [
+            "OpenRouter's year in review covers 3.13 quadrillion tokens and 209 billion requests from December 2025 through November 2026: 25 times the tokens of the previous year, for 9 times the spend. The week of 9 November alone moved 182 trillion tokens, about 39 times the same week a year earlier. Nearly half of the entire year's volume arrived in the last eight full weeks.",
+            "The composition changed more than the volume. Agentic keys went from 19 percent of tokens in December 2025 to 79 percent in November. An average agentic request carried 86,200 tokens against roughly 3,500 for human keys, a gap of about 24 times, because agents re-read their own transcripts. At that ratio the price structure becomes the design: an uncached input token costs nearly 8 times a cached one, and an output token about 28 times.",
+            "Open-weight models took 73 percent of tokens in the week of 9 November, and 78 percent two weeks later, up from 31 percent a year before. Closed models still collected about three quarters of the dollars. Across the year the price per token fell 84 percent while paid tokens grew 52-fold, and since early October weekly spend has stopped keeping pace with token growth, which reads like teams finally putting budgets on agent loops. If you build on top of this, your unit economics are cache hit rate and turns per task, not the headline price per million."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "A concession, a new modality, an editing model, and a capability gap that closed.",
+      "articles": [
+        {
+          "title": "Knuth, near the end, concedes that thinking may not be that hard",
+          "source": "LessWrong (lecture notes)",
+          "url": "https://www.lesswrong.com/posts/g4fRpj6S9joAhSkWk/donald-knuth-near-the-end",
+          "why": "The man who built the field's error-correction machinery just stopped accepting corrections. The reason is the interesting part.",
+          "body": [
+            "This is one attendee's rough notes from a recent Knuth lecture, so treat the quotes as approximate and single-sourced. Asked about the change since September, he said it had become hard to distinguish the work from the best graduate student he had ever had, and concluded that thinking may not be as hard as everyone assumed. Intelligence, he suggested, might be mostly a matter of knowing enough things, a question of scale rather than depth. Over Thanksgiving he called a moratorium on errata for his books, because he could not keep up; submissions are now batched.",
+            "The other half is that he has not used any of it himself. His reason is not epistemic: he does not want his brain to rot, and the best way he has ever understood something is to write a program for it.",
+            "Those two statements sit oddly together, and nothing in the notes resolves them. One reading is that the tool has genuinely matched him at the work he cares most about. The other is that the thing which made him him is precisely what the tool replaces, so using it would cost him the only thing he wanted. For someone still learning, the useful conclusion is narrower: some of what felt like depth was retrieval, and the part that is not retrieval is the part worth practising on purpose."
+          ]
+        },
+        {
+          "title": "Theta is a foundation model of neural networks, trained on weights instead of text",
+          "source": "Weight Space Labs",
+          "url": "https://weightspacelabs.ai/theta/",
+          "why": "A differentiable latent space for whole models is the kind of result that quietly changes what training means.",
+          "body": [
+            "Weight Space Labs trained a 3B-parameter model on 50,000 curated open-weight networks drawn from a pool of 3.2 million on Hugging Face, roughly 170 billion weight tokens. Theta encodes a network into a compact latent and decodes it back into working weights. Pretraining was unsupervised, like a first-generation language model: predict weights, no labels.",
+            "The early capabilities are the point. It reconstructs networks it never saw while compressing them by half: an ImageNet ResNet-50 decodes at 60.4 percent top-1 and reaches 67.4 after ten refinement steps in latent space, against 76.3 for the original. A small CIFAR-10 CNN optimised by moving through the latent hits 66 percent in 2.8 times fewer steps than Adam applied to its weights, a task Theta was never trained for. An LLM writing a network out as text tokens, by contrast, used about 38,000 tokens and stalled near 32 percent.",
+            "The analogy the authors lean on is deliberate: nobody generates images by emitting pixels, they move through an autoencoder's latent where small steps mean small changes. If weights have such a space, fine-tuning becomes editing, model lineage becomes a distance, and part of pretraining's cost becomes reconstruction plus a short polish. Small scale, and it says nothing yet about frontier models. But this is the kind of framing that reorganises a field once the numbers hold."
+          ]
+        },
+        {
+          "title": "Nano Banana 3 edits objects rather than prompts: isolate, split into layers, recompose",
+          "source": "Google blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+          "why": "The output stops being a picture and becomes a small scene you can take apart, which changes what a designer ships.",
+          "body": [
+            "Nano Banana 3, out today in the Gemini app, AI Studio and the API, plus Adobe, Figma, Comfy and Unreal, adds spatial control: tap, doodle or describe an object and it isolates that object's pixel boundaries while the rest of the scene stays untouched. It also splits a flat image into background, object and text layers, filling in whatever was hidden behind each piece so the layers can be edited independently. Transparent exports, exact-hex recolouring and character consistency across many turns come with it.",
+            "The mechanism worth noticing is in the layer split. To produce a background layer it has to invent plausible content behind the object it just removed, which is the editing capability run backwards. Object isolation and inpainting are the same competence pointed in two directions, which is why they shipped together.",
+            "For anyone shipping image features, the consequence is storage. If users can address an object, expect them to want the edit reversible, and a pipeline built around one flat PNG plus a human in Photoshop becomes the slow path. Keep the stack, not the render. The other thing this fixes is text inside images: swapping a poster headline without breaking the layout used to be the reliable failure, and it is now the demo."
+          ]
+        },
+        {
+          "title": "Open weights now match a six-month-old closed frontier at breaking into networks",
+          "source": "UK AI Security Institute",
+          "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+          "why": "The moat around closed models is not capability, it is delay, and the delay is measured in months.",
+          "body": [
+            "AISI measures how far the best open-weight models trail the closed frontier on offensive cyber tasks. In July it put the gap at four to seven months, down from six to ten through most of 2025. On three newly hardened ranges the gap has held, but the level has risen: Moonshot's Kimi K3.1 Pro, released in October with weights in November, now performs comparably to Claude Mythos 5, the closed frontier of June 2026.",
+            "The numbers are close enough to be uncomfortable. On Doing Life, a small corporate network with a planted path, live endpoint antivirus and signed traffic, Kimi finished end-to-end in 3 of 10 attempts against 2 of 10 for Mythos, averaging step 20 of 23 against 19. On the harder variant with no credentials and only an exposed web application, Kimi got through once while Mythos reached step 21 of 23 at best. Neither solved Zero Energy, the range with no planted path. Kimi refused nothing and needed no jailbreak.",
+            "The caveats are honest and matter: no defenders, no penalty for tripping alerts, deliberately planted weaknesses, so this measures capability rather than risk. But baseline controls plus working around real-time antivirus is exactly the boring hygiene the NCSC keeps asking for, and the model that can do it is a free download. If you run an exposed admin panel on a VPS, the timeline on that advice has moved."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Proofs for unsafe Rust, a k8s control plane in one process, a local-model field report, and 1980 microcode.",
+      "articles": [
+        {
+          "title": "Google's Anneal proves unsafe Rust correct in Lean 4, and most of it was written by agents",
+          "source": "GitHub (google/anneal)",
+          "url": "https://github.com/google/anneal",
+          "why": "It answers the trust question with architecture instead of assurances, which is the template for AI-written infrastructure.",
+          "body": [
+            "Anneal extends rustc's promise past safe code: cargo anneal verify takes the compiler's mid-level IR and discharges obligations in Lean 4, aiming to show that unsafe blocks are free of undefined behaviour and satisfy their stated contracts. The default profile covers a pointer-free scalar subset on x86-64 Linux, with an experimental second adding borrowed slices and raw pointers without an aliasing model. It is alpha, unaudited, and refuses unsupported constructs rather than failing open.",
+            "The interesting part is how it justifies trusting AI-written proofs. Finding a proof and checking it are separated: obligations are stated in Lean and checked by the small kernel, so an adversarial tactic can make verification fail but cannot sneak a false theorem through. The trusted base is four readable components: MIR capture, boundary and spec auditing, receipt integrity, and a mechanised semantics for MIR. Blocking CI carries refinement proofs against lean-miri and MiniRust plus differential tests against rustc and Miri, and every result is bound into a receipt covering source, flags, specs and outcome.",
+            "That is the honest answer to why anyone should trust a verifier agents wrote: shrink what must be trusted until a human can read it, then make everything above it checkable. If a large share of infrastructure code is machine-written within two years, how big is your trusted base becomes the architectural question that matters, and unlike most architecture questions it has a number attached."
+          ]
+        },
+        {
+          "title": "One Rust process replaced etcd and the scheduler, and Kubernetes hit 16,000 pods a second",
+          "source": "Kyle Cascade",
+          "url": "https://kyle.cascade.family/posts/solving-the-k8s-1m-problem/",
+          "why": "Your Coolify box is fine. What matters is which Kubernetes choices were load-bearing and which were just microservices.",
+          "body": [
+            "The number that started this was 60 pods per second, measured on a 100-node cluster in the 1.1 era. The later k8s-1m experiment reframed it: hundreds of copies of kube-scheduler, and cores spent shipping protobufs between processes on the same machine. Kyle Cascade's Karavel asks what happens if the store, scheduler, node lifecycle controller and kubelet-facing API collapse into one Rust process. Answer: about 16,000 pods per second.",
+            "The design keeps the boring part honest. A stock kube-apiserver stays the front door over a Unix socket that speaks the etcd protocol, with raft between control nodes. Underneath, one arena holds objects in native protobuf. Heartbeats stop being writes: at a million nodes, kubelets would otherwise emit 100,000 lease writes a second, so only unreachable and recovered transitions are logged. Writes batch 4,096 at a time behind one disk sync. The scheduler runs in-process over columnar arrays of allocatable resources, taints and labels, at 50 to 300 times upstream's perf thresholds. Watches are log cursors over already-encoded bytes, routed to the one node that holds them. Single writer thread, no garbage collector.",
+            "The claim is not that monoliths are back. It is narrower: a general-purpose API in front of a special-purpose store, with a fast path for exactly three kinds and opaque bytes for everything else. You can copy that shape at small scale, and it is the same argument as putting a cache in front of Postgres instead of rewriting the application."
+          ]
+        },
+        {
+          "title": "A developer ran a local 35B model against his paid agent and got the same code with more corrections",
+          "source": "Klabbet",
+          "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here/",
+          "why": "Concrete numbers on exactly where a local model loses, and it is not code generation.",
+          "body": [
+            "Mikael ran the same real work task through Copilot's auto mode, which resolved to GPT Terra 6.1, and through Qwen4 35B A3B on his own machine. Planning was a draw: 4 minutes 30 against 5 minutes, and a plan almost as good, except that Qwen4 left out the security requirements.",
+            "Implementation is where it separated. Frontier: 58 minutes and four correction rounds. Local: 89 minutes and ten, despite generating at comparable speed. The gap was not code quality but inference of intent, filling in the blanks he had left in his own requirements. The automated review then found zero issues in the GPT output and two security issues in the local output, both traceable to the plan.",
+            "His conclusion is the practical one: frontier model for planning, local model for implementation, most of the token spend gone. His own caveats are worth keeping, namely that the reviewer shares a family with the winner and that free ignores the laptop. The transferable finding is that requirement quality is the variable. Writing a spec good enough for the weaker model to follow is also what lets you downgrade the stronger one later, and it is worth doing now while the cheap model is still objectively worse."
+          ]
+        },
+        {
+          "title": "The 8087 computed logarithms with microcode descended from a 1617 table",
+          "source": "Ken Shirriff's blog",
+          "url": "http://www.righto.com/2026/12/intel-8087-logarithm-microcode.html",
+          "why": "A masterclass in reading a machine: the constraint was accuracy per clock, and the answer was a hybrid nobody would design today.",
+          "body": [
+            "The 8087 floating-point coprocessor sped numerical work up roughly a hundredfold in 1980, and its two logarithm instructions were the slowest and most complicated things it did. Ken Shirriff decapped the chip, imaged the microcode ROM holding 1,648 micro-instructions, and walked the algorithm: a CORDIC loop fused with a rational polynomial approximation to recover accuracy CORDIC alone loses.",
+            "The lineage is the fun part. The constants come from Henry Briggs, who spent fifteen years hand-computing fifteen-digit base-10 logarithms, published in 1617. Depression-era human computers on a public works programme recomputed tables at scale. The silicon version is that lineage optimised for a datapath made of an adder, a shifter and a constant ROM.",
+            "One detail is worth the whole read. FYL2XP1 needs the starting remainder of a CORDIC step, and the obvious expression for a small positive X loses every significant digit, because 1+X rounds to 1. The microcode uses X/(1+X) instead, which preserves them. That is not a mathematical insight but a numerical one, and it only exists because somebody was counting bits in an 80-bit register. He also takes apart the claim that Feynman invented the algorithm, a useful reminder that a good story about code is not evidence about code."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "Orchestration economics, who is allowed to research, and what a term sheet in Jakarta implies.",
+      "articles": [
+        {
+          "title": "Routing each turn to a cheaper model only works if you do not destroy the prompt cache",
+          "source": "GitHub blog",
+          "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost",
+          "why": "The benchmark numbers are good. The constraint it exposes applies to every agent you will ever build.",
+          "body": [
+            "Copilot Fusion makes a plan for every turn of a coding task: a workflow shape, a model, and a reasoning effort per role. Single means one model handles it, Cascade has a cheap model attempt the work and a judge score it one to five before escalating, Critique has up to three reviewers from a different model family mark a draft. At the Max effort level it can choose among 150-odd plans. On the independent Artificial Analysis index it scores 60 at $4.13 per task, against $12.61 for Claude Opus 5.5 in Claude Code, using 7.7 million tokens per task against 15.9 million.",
+            "The honest engineering section is about caching. Providers bill cached reads at about a tenth of fresh price, and switching models mid-session re-bills the entire history. Early telemetry showed only about one in ten same-model turns started with a full cache hit once work moved between roles, against nearly nine in ten when one model ran alone. So one root model owns the conversation and judges only read it; follow-up turns prefer the closest plan that keeps the root, which cut root changes from 52 to 37 percent of turns.",
+            "Read that as a general law: multi-model orchestration is a caching problem wearing a routing costume. If you build a router, measure cache hit rate before quality. A smarter model with ten times the cache misses is slower and more expensive than the dumber one that keeps the prefix warm."
+          ]
+        },
+        {
+          "title": "A cryptographer's cri de coeur: restricting LLMs in research hands the field to the NSA",
+          "source": "Paul Grubbs, University of Michigan",
+          "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+          "why": "You are about to work in a field whose tools get policy-gated by capability. This is what that looks like from inside a discipline.",
+          "body": [
+            "The timeline he assembles is the substance. On 2 December the NSA called for an immediate post-quantum transition, citing undisclosed discoveries by frontier labs; the White House, NSA and CISA issued a joint statement the same day. By the 4th the FT reported the agency had asked labs to pause cryptographic investigations and confine further work to small teams cooperating with it. On the 5th OpenAI and Anthropic acknowledged weaknesses and restricted access to findings, methods and models. Reuters then reported clearances being weighed, limits on commercial users and privileged agency access to discoveries; the NYT named elliptic curves on the 7th.",
+            "His argument is an argument rather than a finding: the safety concern is legitimate, but colleagues are already being refused on ordinary academic cryptanalysis that the same models would have helped with weeks earlier, and an enforced bottleneck on who may use the best tools would achieve something the NSA has wanted for fifty years, the strangulation of independent academic cryptography. He notes the legal authority for much of this is unclear, and that voluntary cooperation makes authority unnecessary.",
+            "His concrete advice is to own the inference path: a top-spec Mac Studio with 512GB of unified memory runs $22,299 and is one of the best single-box platforms for local large-model work. Opinion, labelled as such. But pricing what it costs to keep your own tooling rather than rent permission is the calculation every builder should be making while the rules are still being written."
+          ]
+        },
+        {
+          "title": "Indonesia's funding is up 111 percent and still a twelfth of its 2021 peak",
+          "source": "Oentoro",
+          "url": "http://oentoro.blog/pendanaan-startup-indonesia-2026",
+          "why": "If you ever sign a term sheet here, the base rate matters more than the headline.",
+          "body": [
+            "Tracxn, via Databoks, put Indonesian tech funding at 365.3 million dollars across 14 rounds to the end of Q3 2026, up 111 percent year on year. The base was about 173 million. Against 2021's 4.7 billion the market is still down roughly 92 percent. Both sentences describe the same year, which is the whole problem with reading one of them alone.",
+            "Southeast Asia raised 13.5 billion, but about 94 percent was booked to Singapore-headquartered entities, up from around 55 percent in 2021, because holding structure, tax and exit paths push founders to incorporate there. So the Indonesian number undercounts operations in Indonesia. Across the five non-Singapore markets, 838 million arrived in 60 rounds, and three deals accounted for 460 million of it: SBI buying 20 percent of Ajaib, Amity at 100 million, Salmon at 90. The remaining 57 rounds totalled about 378 million, flat to slightly down on last year.",
+            "The average is three deals, and the pipeline behind it is thin: 29 seed rounds and 14 series A rounds for the year. Money is pooling downstream while the top of the funnel stays dry. Practically, if global capital only enters through a Singapore holdco, that is a first-week decision rather than a term-sheet one, and founders who learn it late pay in dilution."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Permanence, and a map of the maths you skipped.",
+      "articles": [
+        {
+          "title": "Kodak is making microfilm again, because digital archives keep getting deleted",
+          "source": "Kodak",
+          "url": "https://www.kodak.com/en/company/press-release/kodak-revives-microfilm-for-long-term-records-preservation/",
+          "why": "The e-reader argument one layer down: the medium that survives is the one that needs nothing to read it.",
+          "body": [
+            "Kodak is restarting microfilm manufacturing after the industry's last major supplier exited in 2025. Eight products are in production, camera negative, duplicating and direct duplicating film plus a document archiving stock, shipping worldwide from 2027 through Genus. The buyers named are governments, universities and libraries.",
+            "The pitch is a hybrid archive: digital for search and access, film for a copy that cannot be altered, deleted, ransomed or obsoleted by a format change. Gelatin-silver emulsion on polyester base, rated at 500 years when processed and stored to archival standards, no software updates, no hardware migration, no power draw.",
+            "It is a press release and reads like one, but the argument underneath is sound and it is the same one that makes you keep a paper notebook. Every digital preservation plan terminates in the question of who maintains the reader. Microfilm's answer is a lamp and a lens. The cheap version for your own work: plain text, more than one place, and at least one copy that needs no account, no vendor and no network to open."
+          ]
+        },
+        {
+          "title": "Ten levels of shader math, arranged as a ladder instead of a wall",
+          "source": "FragCoord",
+          "url": "https://fragcoord.xyz/t/tf1bv2g5",
+          "why": "A good map of the maths you skipped, ordered by what each piece buys you on screen.",
+          "body": [
+            "Xor's ladder runs from level 0, linear arithmetic for brightness and contrast as a multiply and an add around middle grey, up through steps for pixelation and cell noise, vectors for aspect correction, dot products for lighting, exponential falloff for distance, trigonometry for a revolving light, matrices for coordinate spaces, bitwise packing for G-buffers, derivatives for tangent-space normal mapping, and finally integration for analytic volumetric fog.",
+            "Two things make it better than the usual tutorial. Every level has an interactive preview with sliders, so the maths is attached to a visible change rather than a formula, and the framing is explicitly that the ladder exists so you can climb it. The top two rungs are also where knowing GLSL turns into knowing why a pattern aliases: a pixel's colour is an integral divided by the pixel width, which is why a box-filtered checkerboard is antialiased correctly and a naive one is not.",
+            "That last idea carries into normal web work, since it explains why the same blur or noise texture looks wrong at different device pixel ratios. Front ends ship shaders now, for hero effects, image transitions and WebGPU experiments, and this is the shortest honest on-ramp I have seen."
+          ]
+        }
+      ]
+    }
+  ]
+}

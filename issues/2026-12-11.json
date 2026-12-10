@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-11",
+  "headline": "Three teams changed the obvious variable and nothing moved",
+  "intro": "Today's batch keeps landing on the same shape: someone swaps the thing everyone assumed was the bottleneck, and the numbers barely budge. Cloudflare rewrote its Git engine only after realising the language was never the constraint, and moved its security skill's harness into code. A red-team paper swapped agent frameworks and found the failures came from the models either way. The useful skill this week is telling which variable is load-bearing.",
+  "sections": [
+    {
+      "name": "Today's lead",
+      "blurb": "Two things that will change how you build.",
+      "articles": [
+        {
+          "title": "40 million Git repos in 90 days, and the rewrite that wasn't about the language",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos",
+          "why": "It is the clearest public account of what hosting an agent per task does to your storage layer, and it ends with a postmortem on the team's own worst assumption.",
+          "body": [
+            "Cloudflare Artifacts went from general availability candidate to 40 million repositories in 90 days, roughly 5x growth, with 500,000 repos created a day and a peak of 750,000. The median repo is 120 KB. Platforms fork over 60,000 times a day, almost always the same starter template. That is the workload agents actually generate: not one big monorepo, but a repo per session, per task, per user.",
+            "Every repository is its own Durable Object, a single-threaded server with a private embedded SQLite database. That buys isolation for free, serialises writes without a lock service, and costs nothing when idle. Git objects sit in SQLite as raw compressed blobs, with ordinary tables alongside for commits and trees, so readFile and readTree answer in about 42 ms at p50 instead of unpacking a packfile. Those direct reads grew over 200x since September and now serve more accounts than git pull.",
+            "Then the honest bit. The first engine, gitty, was written in Zig and compiled to a 100 KB WebAssembly binary, because Durable Objects have a 128 MB memory cap and manual memory management seemed necessary. It was not. The constraint was never the language; it was that pushes were being held in memory. Once the path streamed end to end, staying under the cap depended on the size of one object, not one push. So they rewrote the engine in TypeScript and shipped both behind a per-operation feature flag across tens of millions of repos, with no data migration, because gitty-js shares the same core tables. Check whether your memory budget is an artefact of buffering before you reach for a lower-level language."
+          ]
+        },
+        {
+          "title": "No frontier model survived the science red team, and swapping the harness did not help",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.14029",
+          "why": "If you wire agents to real tools for a living, this is the failure taxonomy you are currently shipping against, priced at ten thousand dollars of API calls.",
+          "body": [
+            "DecodingTrust-Lab is a red-teaming platform for scientific agents, and its design is what makes the numbers worth quoting. It serves 113 real open-source scientific tools through three MCP servers, grounded in 16 actual codebases, rather than mocked tools or multiple-choice questions. Its risk taxonomy comes from 221 real policy items instead of invented categories, and each of 612 expert-reviewed low-specificity requests is paired with a high-specificity variant drawn from real database queries. The attacker refines its strategy across turns and distils reusable skills from its own successes.",
+            "Results: every victim was breached. Attack success ran from 16.2 percent against Claude Opus 5.5 to 60.1 percent against Gemini 3.1 Pro. The finding that should reorganise your threat model is that replacing the agent harness barely changed susceptibility, and richer tool access did not increase it. A safety system prompt cut success only for two of the four models, and did so at a measurable cost in refusals of benign work. The authors conclude the failures originate in the models and cannot be trivially patched at the framework layer.",
+            "Two more details worth carrying. Integrity attacks, meaning fabricated records and steered conclusions, succeeded between 1.4 and 3.2 times as often as direct-harm attacks, and models shared most of their blind spots, so attacks transferred between families. Higher specificity, the actionable version of a request, drew only shallow extra caution. Build your agent's guardrails around what it can write to a system of record, not around what it is allowed to say."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AI & research",
+      "blurb": "Numbers, not narratives.",
+      "articles": [
+        {
+          "title": "Lean went from 0 to 1.28 percent of engineering preprints in a year, and three repos were not what they claimed",
+          "source": "arXiv",
+          "url": "https://arxiv.org/abs/2612.09157",
+          "why": "This is the first measurement of whether formal verification is spreading outside maths, and the answer is slow growth plus a reproducible audit trail you can copy for your own claims.",
+          "body": [
+            "The authors read 12,613 arXiv preprints across 15 engineering and applied-theory categories, in three matched 19-day windows, and searched full text rather than titles and abstracts. Lean adoption at first submission went from zero in November 2025 to 0.17 percent in May 2026 to 1.28 percent in November 2026. Restricted to papers that appear to contain original theorems, the November figure is 3.28 percent. Growth is real, roughly sevenfold in six months, and still leaves 97 percent of ostensibly provable engineering untouched.",
+            "The workflow data is the part I would steal. Most adopters wrote the mathematical argument first and formalised it afterwards, and 55 of 68 disclosed AI assistance. The dominant pattern is not AI discovering proofs; it is AI transcribing after a human has decided what is true. That matters for how you staff it.",
+            "Then the fidelity check, which is where the paper earns its keep. Reviewers compared formal statements against manuscript claims across 22 engineering repositories and found no material undisclosed drift on headline claims, but coverage gaps in 21 of them. Of 20 compact standalone repositories that did not need external services, 15 built as distributed, and three of those depended on nonstandard axioms or proof placeholders. A green build is not a proof of the theorem you meant. The paper ships cLEANsheet, a deterministic static and clean-room kernel auditor, which is the piece worth running before you believe anyone's formal methods slide."
+          ]
+        },
+        {
+          "title": "One encoder reads EEG, MEG, iEEG, fMRI and fNIRS, and the small version runs on a CPU",
+          "source": "Meta FAIR",
+          "url": "https://github.com/facebookresearch/universal-brain",
+          "why": "If you still touch CV or medical signals, this is the shape of applied research now: one open checkpoint, 74 tasks, and a linear probe instead of a training run.",
+          "body": [
+            "The Universal Brain Model is a single encoder that reads five recording modalities, each through its own input layer: EEG, MEG, intracranial EEG, fMRI and fNIRS. It was pretrained on 113,000 hours of public recordings by reconstructing masked brain signals and predicting the stimuli behind them, using Llama-3.2-3B for text features, w2v-BERT for speech, and DINOv2 for images. It ranks first on every device category of NeuralBench, 74 tasks across 60 competing models, with performance scaling on model size and compute.",
+            "The engineering decision that makes it usable rather than impressive is the size range. The encoder alone runs from 1.6M parameters at xtiny to 85M at base, with the input projection layers carrying most of the rest. Tutorial notebooks for each modality run on a CPU in a few minutes on datasets between 33 MB and 1.6 GB, and the recommended path is a frozen encoder plus a linear probe. Weights are on Hugging Face, no login, pip install universal-brain.",
+            "Two caveats to hold. The released v0.1 checkpoints were trained on a subset of the pretraining studies, and the 308M large model is not out yet. And the licence split is awkward for anything commercial: code is MIT, weights are CC BY-NC 4.0. Still, the modality-agnostic tokeniser, where a token is half a second of one channel positioned in MNI305 space, is a reusable idea even if you never load the weights."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Engineering & craft",
+      "blurb": "Things that shipped, and things you must rebuild.",
+      "articles": [
+        {
+          "title": "Cloudflare turned its security audit from a prompt into a harness, and the numbers moved",
+          "source": "Cloudflare blog",
+          "url": "https://blog.cloudflare.com/new-security-audit-skill",
+          "why": "This is the most useful public case study of the split between what you ask a model to do and what you make code do, and it costs nineteen dollars a repo to run yourself.",
+          "body": [
+            "The first version of Cloudflare's security-audit skill asked the model to run the whole audit: cover every attack class, check its own findings, track what it had skipped. Some runs did all of that and some did not, and from outside you could not tell which kind you had. Models also fabricated evidence; they describe a model claiming it had successfully executed an exploit when nothing ran, and a second model reading that and agreeing. Prompts ask, but they cannot enforce.",
+            "So most of the work moved into code. The skill splits the repo into units and gives each a read-only reviewer that only sees the bug classes matching its code, making two passes: one following the code that exists, one hunting the checks that should exist and do not. A separate checker must establish input control and prerequisites for every finding, and says unclear rather than guessing. The 500-class attack catalogue comes from two years of CVEs and HackerOne reports plus Cloudflare's own incident records.",
+            "The measured result: blind on 10 real, already-fixed bugs from 10 internal repos, one run found seven, found the critical part of an eighth, and missed two, both inside third-party library code it never read. Cost was 190 dollars total, about 19 per repo. Run twice on the same code, the two runs agreed on nearly 90 percent of the known bugs they found, against roughly 50 percent for the next most consistent open-source tool. The instructive deletion: they had a list of ten common ways a change introduces a bug, gave it to every diff reviewer, and the benchmark showed no measurable difference, so they removed it."
+          ]
+        },
+        {
+          "title": "Six standard library fixes in Go, and govulncheck will tell you that you are clean",
+          "source": "rubankarthick.com",
+          "url": "https://rubankarthick.com/blog/go-1-27-5-and-1-26-12-are-out-with-six-security-fixes-what-each-one-touches-and",
+          "why": "Go compiles the standard library into every binary, so your deployed server and your CLI tools stay broken until you rebuild, regardless of what the scanner says.",
+          "body": [
+            "Go 1.27.5 and 1.26.12 shipped on 8 December with six standard library security fixes. Five are denial of service: a long invalid Unicode hostname burning CPU, malicious JSON costing more than its size, a Content-Disposition header uncounted against parsing limits, crafted Content-Type headers forcing allocations, and a backend sending a huge number of trailers through ReverseProxy. The sixth is the one to read twice, because it is a confidentiality bug.",
+            "CVE-2026-97053: a net/http client configured to use a proxy whose address starts with https, making a plain HTTP request to some host, would then pool that encrypted proxy connection under the target host's address. A later HTTPS request to the same host went straight to the proxy, which could read it. Three conditions, all of them plausible in a service that egresses through someone else's proxy. Check your environment for a proxy variable whose scheme is https, and check code that sets a proxy directly.",
+            "The operational trap is the interesting part. The author built a test server on 1.27.4 and ran govulncheck against the binary: no vulnerabilities found. The Go vulnerability database index was still stamped 4 December, hours after the release, so the six new entries were not in it. Until that catches up, the only reliable check is the Go version inside the binary. Rebuild, and pin the toolchain in CI so a cached golang:1.27 image cannot quietly reuse 1.27.4."
+          ]
+        },
+        {
+          "title": "A critical apt flaw pushes Debian to drop legacy repository formats in 2027",
+          "source": "LWN.net",
+          "url": "https://lwn.net",
+          "why": "You run Debian boxes you cannot SSH into, so a package manager that could install an attacker-controlled package is the one class of bug where you want to be ahead of the announcement.",
+          "body": [
+            "CVE-2026-109518 in Debian's apt could have allowed installation of an attacker-controlled package, and from there remote code execution. It was patched quickly, but the fallout is structural: apt maintainer Julian Andres Klode has notified Debian's developer announcement list that support for some legacy repository formats may be removed from stable versions beginning in 2027.",
+            "The mechanism behind this class of bug is worth internalising. apt trusts repository metadata, and older formats carry less of it, so the verification chain has fewer places to fail closed. Removing the formats is the maintainers admitting they cannot keep proving the older path safe. If you own any internal Debian mirror, a pinned third-party repo with a hand-written Release file, or a Docker base image with an old sources.list, this is your notice to look now rather than during a security update window."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Strategy & industry",
+      "blurb": "Policy and pricing, read from the primary text.",
+      "articles": [
+        {
+          "title": "The SAFE AI Act does not ban open weights, and the clause that matters is about agents",
+          "source": "US House draft",
+          "url": "https://sarajacobs.house.gov/imo/media/doc/safe_ai_act.pdf",
+          "why": "A 108-page draft that would set a federal floor for frontier models is worth reading before the thread version of it reaches you, because the two do not match.",
+          "body": [
+            "Representatives Sara Jacobs, Celeste Maloy and Don Beyer released a 108-page discussion draft on 2 December. It has no bill number, which means no committee, no vote, and a very low base rate of becoming law. Read it anyway, because the mechanism is specific and the misreading is already at a hundred thousand views.",
+            "Scope is two numbers: a frontier model is one trained on 10 to the 26 integer or floating-point operations or more, and a covered developer spent at least 100 million dollars on training in the last 12 months. CAISI, a new centre at Commerce with 200 million dollars a year, sets minimum safety requirements, verifies frameworks through on-site examination under a written access plan, and takes incident reports. Regulatory titles sunset after ten years. Title VIII, the liability title, does not.",
+            "On open weights: Section 202(g) requires the minimum requirements to address weight releases, and the pre-release evaluation must assess capability after reasonably foreseeable modification, including removal of mitigations and fine-tuning. It also caps itself, barring any restriction not based on capability, and tells regulators to weigh the fact that a developer cannot reverse a release. That is a heavier test than a closed model faces, which is the real complaint. It is not a ban, and the bar is only live while a CAISI findings letter is unresolved.",
+            "The clause almost nobody quoted is in the definitions: dividing a covered activity among several agents or toolchains does not remove it from scope. If you were counting on decomposition to fall outside a regulatory perimeter, that door is closed in the draft."
+          ]
+        },
+        {
+          "title": "Anthropic made cryptanalysis a policy violation, for paying security researchers too",
+          "source": "Claude changelog",
+          "url": "https://claude.com/changelog/cyber-safeguards-cryptanalysis",
+          "why": "First time a lab has written a capability class into an acceptable use policy rather than a model card, and the false positives land on legitimate number theory.",
+          "body": [
+            "On 8 December Anthropic changed its Usage Policy to prohibit using Claude to develop novel or improved methods for breaking widely deployed cryptography, or to solve the mathematical problems its security relies on. Expanded safeguards went live the same day on Opus 5.5, Fable 5.2 and Mythos 5.2, and the company says they cover under 0.006 percent of Opus sessions.",
+            "The scope detail that matters is that it applies to every customer, explicitly including those in the Cyber Verification Program. That programme exists so that vetted security researchers get fewer refusals. Anthropic has decided the capability class is important enough to override its own trust tier, which is a stronger statement than the blog post headline suggests. The policy also covers post-quantum replacements and the design of secure protocols, not just attacks on today's algorithms.",
+            "Anthropic is unusually direct about the cost. The changes are not meant to block adding encryption to an app, finding bugs in cryptography code, or non-cryptographic quantum algorithms. But the company admits the filters may block legitimate work in number theory and computational complexity theory, and asks for false positives through /feedback in Claude Code.",
+            "Read it as a forecast. Every lab has spent 2026 arguing its models are becoming genuinely useful for mathematics. The moment that becomes true, mathematics stops being an unambiguously permitted use. Expect the same move on other capability classes, drawn by a classifier you cannot inspect."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wildcard",
+      "blurb": "Hardware, desktops, and one free thing.",
+      "articles": [
+        {
+          "title": "A whole desktop in Rust, built so an agent can read the screen as a tree",
+          "source": "Olo",
+          "url": "https://olo-desktop.com",
+          "why": "It is the first desktop I have seen that treats agent-drivability as an architectural requirement rather than a screenshot loop bolted on afterwards.",
+          "body": [
+            "Olo is a Wayland desktop for Fedora with a window server, a file manager, a Deskbar and two dozen apps, all written in Rust on one shared kit, installed beside GNOME under the MIT licence. The surface is BeOS: a tab on every window, yellow on the focused one, a menu bar inside each window, spatial folders, and a Deskbar with live meters.",
+            "The decision worth stealing is how agents interact with it. Every window is also a tree of named things with positions, so an agent clicks a button by role and name rather than guessing at pixels. Actions return the resulting screen state. Each agent gets an Agent Screen of its own, a full desktop at 120 Hz with its own session bus and browser profile, so nothing it does moves your pointer, and every action is recorded for scrubbing back or export as video.",
+            "The measurements make it credible. Calendar at rest draws zero frames in ten seconds at 0.0 percent of a core, down from four to ten. A chart redrawn identically draws no frame at all. A window filling a 5K display drops to 44 MiB of GPU memory after thirty seconds unfocused and returns in 1.4 to 3.1 milliseconds. Each is judged against an absolute budget, 8.3 ms per frame at 120 Hz.",
+            "It is beta, developed largely against one ThinkPad, on Fedora 44 and 45 only. The interesting claim is not that it is usable yet. It is that a desktop can emit a machine-readable structure as a first-class output, and that doing so costs nothing at rest."
+          ]
+        },
+        {
+          "title": "Locust puts Claude Code, Codex, Cursor and Copilot in one window, free and MIT",
+          "source": "Locust",
+          "url": "https://locust.lol",
+          "why": "If you are already paying for two agent plans, this is the cheapest way to stop alt-tabbing between them and to hand a half-finished task to the other one when a quota runs out.",
+          "body": [
+            "Locust is a desktop app that drives the coding agents you already pay for, side by side, on your own machine. Claude Code, Codex, Cursor, OpenCode, GitHub Copilot, Antigravity in an experimental slot, and any model speaking the OpenAI API including a local Ollama or LM Studio endpoint. It is MIT licensed, there is no account, no paid tier, and no telemetry, which is a sentence I have not written about an agent tool all year.",
+            "The mechanism is unglamorous and correct. Each agent runs in its own structured mode on its own sign-in and reports what it is doing: Claude Code through stream-json with a permission prompt tool, Codex through app-server JSON-RPC, OpenCode and Copilot through the Agent Client Protocol, Cursor and Antigravity through streamed events. Because approvals arrive as real requests rather than screen scrapes, the board says needs you only when an agent is genuinely paused on a decision.",
+            "The feature that would change your day is the handoff. When Claude Code or Codex stops because a plan ran out, or a sign-in expired, or a provider is down before it did anything, one press carries the work to another agent you picked, told what was asked and what was done. Each teammate can work in its own copy of the folder, or blind with names hidden until you choose.",
+            "Caveats: the Windows build is unsigned, voice is Windows-only for now, and the phone relay is still a relay even if it cannot read what it passes. Reviewed from the product page; I have not run it."
+          ]
+        },
+        {
+          "title": "Publii proves the static-site pitch is now a security argument",
+          "source": "Publii",
+          "url": "https://getpublii.com/blog/release-048.html",
+          "why": "You own a blog with a hundred-odd posts; the case for a desktop CMS that publishes static files has quietly flipped from performance to not having a login page to defend.",
+          "body": [
+            "LWN's weekly edition picked up Publii this week with a framing worth borrowing: as LLM-discovered flaws keep arriving, a publishing setup with no publicly reachable CMS looks better every month. Publii is a desktop app that acts as a headless CMS for static sites, so editing happens on your machine and the host only ever serves files. No PHP, no admin route, no session cookie, no plugin directory to audit.",
+            "Version 0.48 is a genuinely large release rather than a version bump. Several websites open in separate windows with per-site interface colours and per-site logs. Previews now run through a local HTTP server instead of file:// URLs, which fixes the CORS and embedded-video failures that made previews lie about what publishing would produce. The WordPress importer was rebuilt to carry navigation menus with nesting, categories and tags, Yoast or Rank Math SEO fields, and to emit a URL map you can turn into redirects.",
+            "Two details suggest real maintenance rather than a feature drop: thumbnail regeneration writes through temporary files so an interruption does not leave half-written images, and better-sqlite3 was replaced with Node's built-in node:sqlite module, dropping nearly a hundred transitive dependencies.",
+            "This is not a recommendation to migrate a working setup. It is a note that the tradeoff moved: two years ago a desktop CMS was a compromise on convenience, and now the convenience is the liability."
+          ]
+        }
+      ]
+    }
+  ]
+}
